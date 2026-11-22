@@ -1,0 +1,47 @@
+@if (doc(); as doc) {
+  <div [style.height.px]="framed() ? 50 : 6" style="flex: none"></div>
+  <div class="nav">
+    <button type="button" class="back" id="dclose" (click)="close()"><svg appIcon="back"></svg>Wróć</button>
+    <b>{{ doc.name }}</b>
+    <span></span>
+  </div>
+  <div class="clock" id="dclock">{{ clock.detail() }}</div>
+  <div class="body">
+    @if (showScreen()) {
+      <div class="idcard">
+        <div class="crop">
+          <img [src]="doc.screen" [alt]="'mDowód: ' + person.imie + ' ' + person.nazwisko">
+          @if (i18n.language !== 'pl') {
+            <div class="valid idv"><svg appIcon="check"></svg>Dokument ważny</div>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="bigcard" [style.background-image]="'url(' + doc.img + ')'"><span app-doc-face [doc]="doc"></span></div>
+      <div class="valid"><svg appIcon="check"></svg>Dokument ważny</div>
+      <div class="ui">
+        <div class="rows" style="padding-top: 2px">
+          @for (row of doc.rows; track $index) {
+            <div class="row"><span>{{ row[0] }}</span><b>{{ row[1] }}</b></div>
+          }
+        </div>
+      </div>
+    }
+    <div class="quick">
+      @for (button of actions(); track button.action) {
+        <button type="button" [attr.data-a]="button.action" (click)="run(button.action)"><i><svg [appIcon]="button.icon"></svg></i>{{ button.label }}</button>
+      }
+    </div>
+    <div class="qrbox" id="qrbox">
+      @if (ui.detailData()) {
+        <div class="ui">
+          <div class="rows" style="padding-top: 4px">
+            @for (row of doc.rows; track $index) {
+              <div class="row"><span>{{ row[0] }}</span><b>{{ row[1] }}</b></div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}

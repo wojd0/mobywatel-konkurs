@@ -1,0 +1,52 @@
+@switch (screen()?.kind) {
+  @case ('show') {
+    <div class="qtop"><button type="button" class="qclose" data-close aria-label="Zamknij" (click)="close()"><svg appIcon="x" [width]="2"></svg></button><b>Przyjmij dane</b><span></span></div>
+    <div class="qbody c mz">
+      <div class="mojznak" id="mojZnak" [innerHTML]="znak.svg() | trustedHtml"></div>
+      <p class="qlead c" data-h>Poproś drugą osobę, by w swoim mObywatelu dotknęła <b>Potwierdź swoje dane</b> i zeskanowała ten znak.</p>
+      @if (znak.scope() === 'mstluczka') {
+        <p class="qnote c">Zakres: dane do oświadczenia o zdarzeniu</p>
+      } @else {
+        <div class="seg light">
+          @for (key of selectable; track key) {
+            <button type="button" [attr.data-c]="key" [class.on]="key === znak.scope()" (click)="znak.selectScope(key)">{{ scopes[key].nazwa }}</button>
+          }
+        </div>
+      }
+      <div class="wait"><i></i>{{ znak.waitText() }}</div>
+    </div>
+  }
+  @case ('received') {
+    @if (received(); as received) {
+      <div class="qtop"><button type="button" class="qclose" data-close aria-label="Zamknij" (click)="close()"><svg appIcon="x" [width]="2"></svg></button><b>{{ received.title }}</b><span></span></div>
+      <div class="qbody">
+        <div class="okbar"><svg appIcon="check"></svg><b>Dane z mObywatela</b><span>Face ID, {{ received.time }}</span></div>
+        <div class="person">
+          @if (received.photo) {
+            <span class="pav photo"><span class="ph" [style.background-image]="'url(assets/foto-' + received.photo + '.jpg)'"></span></span>
+          } @else {
+            <span class="pav">•</span>
+          }
+          <div><b>{{ received.name }}</b><small>Dane z rejestrów państwowych</small></div>
+        </div>
+        @if (received.vehicle) {
+          <div class="otrz-syl" [innerHTML]="received.vehicle | trustedHtml"></div>
+        }
+        <div class="dlist">
+          @for (row of received.rows; track $index) {
+            <div class="drow">
+              <span>{{ row[0] }}</span>
+              @if (row[1] === 'foto') {
+                <span class="dph"><span class="ph"></span></span>
+              } @else {
+                <b>{{ row[1] }}</b>
+              }
+            </div>
+          }
+        </div>
+        <p class="qnote c">Dane znikną z ekranu za <b class="pt">{{ countdown(received.secondsLeft()) }}</b></p>
+        <button type="button" class="qbtn primary wide" (click)="znak.finishReceive(received.result)">{{ received.finishLabel }}</button>
+      </div>
+    }
+  }
+}

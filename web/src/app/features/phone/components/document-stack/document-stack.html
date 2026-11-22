@@ -1,0 +1,17 @@
+<div class="stack" id="stack" [style.width.px]="geometry()?.stackWidth" [style.margin]="geometry() ? '0 auto' : null">
+  @for (doc of cards(); track doc.id; let i = $index) {
+    <button
+      type="button"
+      class="card"
+      [style.background-image]="'url(' + doc.img + ')'"
+      [attr.aria-label]="doc.name"
+      [style.z-index]="geometry()?.cards?.[i]?.zIndex ?? i + 1"
+      [style.top.px]="geometry()?.cards?.[i]?.top"
+      [style.transform]="geometry()?.cards?.[i]?.transform"
+      [style.transform-origin]="geometry()?.cards?.[i]?.transformOrigin"
+      (click)="open(doc)"
+    >
+      <span app-doc-face [doc]="doc"></span>
+    </button>
+  }
+</div>

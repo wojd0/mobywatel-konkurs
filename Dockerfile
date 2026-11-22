@@ -1,9 +1,17 @@
-# Serwer używa wyłącznie biblioteki standardowej Pythona, więc nie ma kroku pip install.
+# Etap 1: front Angular budowany Bunem.
+FROM oven/bun:1.4.2 AS web
+WORKDIR /web
+COPY web/package.json web/bun.lock ./
+RUN bun install --frozen-lockfile
+COPY web/ ./
+RUN bun run build
+
+# Etap 2: serwer używa wyłącznie biblioteki standardowej Pythona, więc nie ma kroku pip install.
 FROM python:3-slim
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 HOST=0.0.0.0 PORT=8790
 WORKDIR /app
 COPY serwer/ serwer/
-COPY mockup/ mockup/
+COPY --from=web /web/dist/mobywatel/browser/ web/dist/mobywatel/browser/
 RUN useradd --create-home --uid 10001 mobywatel && chown -R mobywatel /app
 USER mobywatel
 EXPOSE 8790

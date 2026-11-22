@@ -1,0 +1,63 @@
+@switch (content().type) {
+  @case ('qr') {
+    <div class="hd"><div class="ic"><svg appIcon="qr"></svg></div><div class="tt">{{ qr()?.title }}</div></div>
+    <div class="qr" [innerHTML]="qrMarkup() | trustedHtml"></div>
+  }
+  @case ('doc') {
+    @if (doc(); as doc) {
+      <div style="padding: 12px 12px 0">
+        <div class="bigcard" style="box-shadow: none" [style.background-image]="'url(' + doc.img + ')'"><span app-doc-face [doc]="doc"></span></div>
+      </div>
+      <div class="rows" style="padding-top: 6px">
+        @for (row of doc.rows; track $index) {
+          <div class="row"><span>{{ row[0] }}</span><b>{{ row[1] }}</b></div>
+        }
+      </div>
+      @if (item().actions()) {
+        <div class="actions"><button type="button" class="btn primary" (click)="confirmDocument()">Potwierdź swoje dane</button></div>
+      }
+    }
+  }
+  @case ('todo') {
+    @if (todo(); as todo) {
+      <div class="hd"><div class="ic"><svg appIcon="bell"></svg></div><div class="tt">{{ todo.title }}</div></div>
+      @for (entry of todo.entries; track entry.title) {
+        <button type="button" class="it" (click)="openEntry(entry)"><span class="pip"></span><span class="x"><b>{{ entry.title }}</b><small>{{ entry.detail }}</small></span><span class="go">{{ entry.action }}</span></button>
+      }
+      <div class="src"><svg appIcon="db"></svg>{{ todo.source }}</div>
+    }
+  }
+  @default {
+    @if (spec(); as spec) {
+      <div class="hd"><div class="ic"><svg [appIcon]="spec.icon || 'doc'"></svg></div><div class="tt" [innerHTML]="spec.title ?? ''"></div></div>
+      @if (banner(); as banner) {
+        <div class="sylban" [innerHTML]="banner | trustedHtml"></div>
+      }
+      @if (spec.body) {
+        <div class="body" [innerHTML]="spec.body"></div>
+      }
+      @if (confirm() || spec.rows?.length) {
+        <div class="rows">
+          @for (row of spec.rows ?? []; track $index) {
+            <div class="row"><span [innerHTML]="row[0]"></span><b [innerHTML]="row[1]"></b></div>
+          }
+        </div>
+      }
+      @if (!confirm() && spec.flag) {
+        <div class="flag" [innerHTML]="spec.flag"></div>
+      }
+      @if (spec.note) {
+        <div class="note" [innerHTML]="spec.note"></div>
+      }
+      @if (confirm() && item().actions()) {
+        <div class="actions">
+          <button type="button" class="btn ghost" (click)="choose(false)">{{ i18n.t('Anuluj') }}</button>
+          <button type="button" class="btn primary" [innerHTML]="label()" (click)="choose(true)"></button>
+        </div>
+      }
+      @if (spec.source) {
+        <div class="src"><svg appIcon="db"></svg>{{ spec.source }}</div>
+      }
+    }
+  }
+}

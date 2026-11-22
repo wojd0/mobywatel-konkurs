@@ -1,0 +1,46 @@
+<div class="msgs" #messages>
+  @for (item of items(); track item.id) {
+    @switch (item.kind) {
+      @case ('user') {
+        <div class="msg user" data-t="0">{{ item.text }}</div>
+      }
+      @case ('bot') {
+        <div class="msg bot" [attr.data-t]="item.noTranslate ? '0' : null" [innerHTML]="item.html"></div>
+      }
+      @case ('typing') {
+        <div class="typing"><i></i><i></i><i></i></div>
+      }
+      @case ('empty') {
+        <div class="empty">
+          <h2>W czym mogę pomóc, {{ person.wolacz }}?</h2>
+          <p>Załatwię sprawę urzędową, sprawdzę dane w rejestrach i pokażę dokument. Zanim cokolwiek wyślę, poproszę o potwierdzenie.</p>
+          <div class="sugg">
+            @for (suggestion of person.sugg; track $index) {
+              <button type="button" (click)="suggest(suggestion[0])"><span>{{ suggestion[0] }}<small>{{ suggestion[1] }}</small></span><svg appIcon="chev"></svg></button>
+            }
+          </div>
+        </div>
+      }
+      @case ('card') {
+        @if (!item.staged()) {
+          <div app-chat-card [item]="item"></div>
+        }
+      }
+      @case ('chips') {
+        <div class="chips" [attr.data-t]="item.noTranslate ? '0' : null">
+          @for (option of item.options; track $index) {
+            <button type="button" [innerHTML]="option.label" (click)="chat.chooseChip(item, option)"></button>
+          }
+        </div>
+      }
+      @case ('multi') {
+        <div class="chips" [attr.data-t]="item.noTranslate ? '0' : null">
+          @for (option of item.options; track $index) {
+            <button type="button" [class.sel]="item.selected().includes(option)" [innerHTML]="option" (click)="chat.toggleMulti(item, option)"></button>
+          }
+          <button type="button" class="next" (click)="chat.confirmMulti(item)">Dalej</button>
+        </div>
+      }
+    }
+  }
+</div>

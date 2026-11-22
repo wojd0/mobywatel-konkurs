@@ -1,0 +1,47 @@
+<div class="nav">
+  <div class="in">
+    <div class="brand" data-t="0" translate="no">auto<span>plus</span></div>
+    <div class="steps" aria-label="Krok 2 z 3: kierowca"><span class="done"><i>✓</i><em>Wybór auta</em></span><span class="cur"><i>2</i><b>Kierowca</b></span><span><i>3</i><em>Płatność</em></span></div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="box">
+    <h1>Twoja rezerwacja</h1>
+    <p class="muted">Odbiór: Warszawa, Lotnisko Chopina · 24.10, 10:00 → 27.10, 10:00</p>
+    <div class="car">
+      <div class="img" id="carimg" [innerHTML]="car | trustedHtml"></div>
+      <div><b>Toyota Yaris Hybrid lub podobny</b><small>automat · 5 miejsc · klimatyzacja</small></div>
+    </div>
+    <div class="row"><span>Wynajem (3 doby)</span><b>486,00 zł</b></div>
+    <div class="row"><span>Ubezpieczenie pełne</span><b>117,00 zł</b></div>
+    <div class="row"><span>Do zapłaty</span><b class="total">603,00 zł</b></div>
+  </div>
+  <div class="box id" id="krok" [class.hidden]="result()">
+    <h2>Potwierdź tożsamość kierowcy</h2>
+    <p class="muted">Bez przepisywania danych i skanów dokumentów. Wystarczy telefon z aplikacją mObywatel.</p>
+    <div class="sign">
+      <div class="ring" id="ring" [innerHTML]="ring() | trustedHtml"></div>
+      <div class="how">
+        <ol>
+          <li data-h>Otwórz aplikację <b>mObywatel</b>.</li>
+          <li data-h>Dotknij ikony <b>Potwierdź swoje dane</b>.</li>
+          <li data-h>Nakieruj aparat na znak <span class="dt">obok</span><span class="mb">powyżej</span>.</li>
+          <li>Potwierdź na telefonie.</li>
+        </ol>
+      </div>
+    </div>
+    <div id="state" [class]="'state ' + state()"><i></i><span>{{ stateText() }}</span></div>
+  </div>
+  <div class="box id" id="wynik" [class.hidden]="!result()">
+    <div class="okhead">✓ Tożsamość potwierdzona przez mObywatel<small id="godz">{{ time() }}</small></div>
+    <div class="person">
+      <div class="ph" id="foto" [style.display]="hasPhoto() ? null : 'none'" [style.background-image]="photo()"></div>
+      <div class="dl" id="dl">
+        @for (row of rows(); track $index) {
+          <div class="row"><span>{{ row[0] }}</span><b>{{ row[1] }}</b></div>
+        }
+      </div>
+    </div>
+    <button type="button" class="btn">Przejdź do płatności</button><button type="button" class="link" id="reset" (click)="reset()">Zacznij od nowa</button>
+  </div>
+</div>

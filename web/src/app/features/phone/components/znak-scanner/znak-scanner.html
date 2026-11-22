@@ -1,0 +1,63 @@
+@switch (screen()?.kind) {
+  @case ('scan') {
+    <div class="qtop"><button type="button" class="qclose" data-close aria-label="Zamknij" (click)="close()"><svg appIcon="x" [width]="2"></svg></button><b>Potwierdź swoje dane</b><span></span></div>
+    <div class="cam" [class.live]="live()">
+      <video #video playsinline muted autoplay></video>
+      <div class="guide" [class.seen]="seen()"><span></span></div>
+      <p class="camhint">{{ hint() }}</p>
+    </div>
+    <div class="qscanfoot">
+      <p class="lh">Nakieruj aparat na znak mObywatela: na ekranie telefonu obok, na stronie internetowej albo w okienku urzędu. Przekażesz dane temu, czyj znak zeskanujesz.</p>
+      <button type="button" class="qalt" id="pokazZnak" (click)="showOwn()"><svg appIcon="inbox" [width]="1.7"></svg>Chcę przyjąć dane: pokaż mój znak</button>
+    </div>
+  }
+  @case ('consent') {
+    @if (consent(); as consent) {
+      <div class="qtop"><button type="button" class="qclose" data-close aria-label="Zamknij" (click)="close()"><svg appIcon="x" [width]="2"></svg></button><b>Przekazanie danych</b><span></span></div>
+      <div class="qbody">
+        <div class="who">
+          <span class="wico"><svg [appIcon]="consent.owner.kind === 'web' ? 'pc' : 'ph'" [width]="1.8"></svg></span>
+          <div>
+            <small>{{ consent.owner.kind === 'web' ? 'Strona internetowa prosi o dane' : 'Telefon obok prosi o dane' }}</small>
+            <b>{{ consent.owner.kto }}</b>
+            <em><svg appIcon="check"></svg>Znak mObywatela aktualny{{ consent.scopeName ? ' · ' + consent.scopeName : '' }}</em>
+          </div>
+        </div>
+        <h3 class="qh">Zobaczy te dane</h3>
+        <div class="dlist">
+          @for (row of consent.rows; track $index) {
+            <div class="drow">
+              <span>{{ row[0] }}</span>
+              @if (row[1] === 'foto') {
+                <span class="dph"><span class="ph"></span></span>
+              } @else {
+                <b>{{ row[1] }}</b>
+              }
+            </div>
+          }
+        </div>
+        <p class="qnote">Dane zostaną przekazane jednorazowo. Odbiorca nie dostanie dostępu do niczego więcej.</p>
+        <div class="qbtns">
+          <button type="button" class="qbtn ghost" (click)="znak.decline(consent.owner)">Odmów</button>
+          <button type="button" class="qbtn primary" (click)="znak.share(consent.owner, consent.rows)">Udostępnij dane</button>
+        </div>
+      </div>
+    }
+  }
+  @case ('done') {
+    @if (done(); as done) {
+      <div class="qtop"><button type="button" class="qclose" data-close aria-label="Zamknij" (click)="close()"><svg appIcon="x" [width]="2"></svg></button><b>Gotowe</b><span></span></div>
+      <div class="qbody qdone">
+        <div class="bigok"><svg appIcon="check"></svg></div>
+        <h2>Dane przekazane</h2>
+        <p>{{ done.recipient }}<br>godz. {{ done.time }}</p>
+        <div class="dlist small">
+          @for (label of done.labels; track $index) {
+            <div class="drow"><span>{{ label }}</span><b><svg appIcon="check"></svg></b></div>
+          }
+        </div>
+        <button type="button" class="qbtn primary wide" (click)="znak.finishScan(done.result)">Gotowe</button>
+      </div>
+    }
+  }
+}

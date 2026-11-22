@@ -1,0 +1,156 @@
+@switch (variant()) {
+  @case ('karuzela') {
+    <div
+      class="car"
+      id="car"
+      #carousel
+      [style.padding-inline.px]="carouselLayout()?.padding"
+      [style.scroll-padding-inline.px]="carouselLayout()?.padding"
+      [style.height.px]="carouselLayout()?.cardHeight"
+      (scroll)="carouselScrolled()"
+    >
+      @for (doc of docs; track doc.id; let i = $index) {
+        <button
+          #card
+          type="button"
+          class="ccard dface"
+          [style.background-image]="'url(' + doc.img + ')'"
+          [attr.aria-label]="doc.name"
+          [attr.data-id]="doc.id"
+          [style.width.px]="carouselLayout()?.cardWidth"
+          [style.height.px]="carouselLayout()?.cardHeight"
+          (click)="selectCarousel(i, doc, card)"
+        >
+          <span app-doc-face [doc]="doc"></span>
+        </button>
+      }
+    </div>
+    <div class="dots" style="margin-top: 14px">
+      @for (doc of docs; track doc.id; let i = $index) {
+        <i [class.on]="i === index()"></i>
+      }
+    </div>
+    <div class="cstat" id="cstat" style="margin-top: 12px">
+      <ng-container [ngTemplateOutlet]="status" />
+    </div>
+    <div class="acts" id="acts">
+      <ng-container [ngTemplateOutlet]="acts" />
+    </div>
+  }
+  @case ('pion') {
+    <div class="vwrap">
+      <div
+        class="vcar"
+        id="vcar"
+        #vertical
+        [style.height.px]="verticalLayout()?.viewport"
+        [style.padding-block.px]="verticalLayout()?.padding"
+        [style.scroll-padding-block.px]="verticalLayout()?.padding"
+        (scroll)="verticalScrolled()"
+      >
+        @for (doc of docs; track doc.id; let i = $index) {
+          <button
+            #card
+            type="button"
+            class="vcard dface"
+            [style.background-image]="'url(' + doc.img + ')'"
+            [attr.aria-label]="doc.name"
+            [attr.data-id]="doc.id"
+            [style.width.px]="verticalLayout()?.cardWidth"
+            [style.height.px]="verticalLayout()?.cardHeight"
+            [style.transform]="depth()[i].transform"
+            [style.opacity]="depth()[i].opacity"
+            (click)="selectVertical(i, doc, card)"
+          >
+            <span app-doc-face [doc]="doc"></span>
+          </button>
+        }
+      </div>
+      <div class="dots vdots">
+        @for (doc of docs; track doc.id; let i = $index) {
+          <i [class.on]="i === index()"></i>
+        }
+      </div>
+    </div>
+    <div class="cstat" id="cstat" style="margin-top: 10px">
+      <ng-container [ngTemplateOutlet]="status" />
+    </div>
+    <div class="acts" id="acts" style="margin-top: 12px">
+      <ng-container [ngTemplateOutlet]="acts" />
+    </div>
+  }
+  @case ('lista') {
+    @for (doc of docs; track doc.id) {
+      <button
+        type="button"
+        class="strip"
+        [style.background-image]="'url(' + doc.strip + ')'"
+        [attr.data-id]="doc.id"
+        [style.height.px]="listLayout()?.rowHeight"
+        [style.padding-left.px]="listLayout()?.paddingLeft"
+        (click)="openDoc(doc)"
+      >
+        <span class="lead">
+          @if (doc.photo) {
+            <span class="avatar"><span class="ph" role="img" [attr.aria-label]="'Zdjęcie: ' + persona.person.imie + ' ' + persona.person.nazwisko"></span></span>
+          } @else if (doc.plate) {
+            <span class="plate"><i>PL</i><b>{{ doc.plate }}</b></span>
+          }
+        </span>
+        <span class="st">
+          <b>{{ doc.name }}</b>
+          @if (doc.id === 'dowod') {
+            <small><span class="pvf">{{ persona.person.imie }} {{ persona.person.nazwisko }}</span><span class="pvs">{{ persona.person.imie }}</span></small>
+            <em><span class="pvf">{{ doc.line }}</span><span class="pvs">Dane ukryte</span></em>
+          } @else {
+            <small>{{ doc.who || persona.person.imie + ' ' + persona.person.nazwisko }}</small>
+            <em>{{ doc.line }}</em>
+          }
+        </span>
+        @if (doc.alert) {
+          <span class="pill">{{ doc.alert }}</span>
+        } @else {
+          <span class="chev"><svg appIcon="chev"></svg></span>
+        }
+      </button>
+    }
+  }
+  @case ('siatka') {
+    <div class="grid">
+      @for (doc of docs; track doc.id) {
+        <button type="button" class="gitem" [attr.data-id]="doc.id" [style.width.px]="gridLayout()?.itemWidth" (click)="openDoc(doc)">
+          <span
+            class="gmini dface"
+            [style.background-image]="'url(' + doc.img + ')'"
+            [style.width.px]="gridLayout()?.miniWidth"
+            [style.height.px]="gridLayout()?.miniHeight"
+          >
+            <span app-doc-face [doc]="doc"></span>
+          </span>
+          <span class="gcap">
+            <b>{{ doc.name }}</b>
+            @if (doc.alert) {
+              <span class="bad"><svg appIcon="alert"></svg>{{ doc.alert }}</span>
+            } @else {
+              <span class="good"><svg appIcon="check"></svg>{{ doc.sub }}</span>
+            }
+          </span>
+        </button>
+      }
+    </div>
+  }
+}
+
+<ng-template #status>
+  @if (current().alert) {
+    <span class="bad"><svg appIcon="alert"></svg>{{ current().alert }}</span><span class="sep"></span>{{ current().sub }}
+  } @else {
+    <span class="good"><svg appIcon="check"></svg>Dokument ważny</span><span class="sep"></span>{{ current().sub }}
+  }
+</ng-template>
+
+<ng-template #acts>
+  @for (action of actions(); track action.label) {
+    <button type="button" (click)="action.run()"><i><svg [appIcon]="action.icon"></svg></i><span>{{ action.label }}</span></button>
+  }
+</ng-template>

@@ -1,0 +1,43 @@
+<button
+  type="button"
+  class="title"
+  id="title"
+  aria-haspopup="true"
+  aria-controls="lmenu"
+  [attr.aria-expanded]="ui.menuOpen()"
+  [style.top.px]="titleTop()"
+  (click)="toggle()"
+>Dokumenty<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg></button>
+<div class="lmenu" id="lmenu">
+  <div class="scrim" (click)="close()" aria-hidden="true"></div>
+  <div class="panel" role="menu" aria-label="Układ dokumentów i osoba">
+    <div class="mh">Układ dokumentów</div>
+    <div class="ml">
+      @for (layout of layouts; track layout.key) {
+        <button type="button" [attr.data-k]="layout.key" [class.on]="layout.key === ui.variant()" (click)="selectLayout(layout.key)">
+          <span [class]="'mi mi-' + layout.key"><i></i><i></i><i></i><i></i></span>
+          <span class="mt"><b>{{ layout.title }}</b><small>{{ layout.subtitle }}</small></span>
+          @if (layout.key === ui.variant()) {
+            <svg appIcon="check"></svg>
+          }
+        </button>
+      }
+    </div>
+    <div class="mh">Osoba w pokazie</div>
+    <div class="mo">
+      @for (person of persona.all; track person.id) {
+        <button
+          type="button"
+          [attr.data-o]="person.id"
+          [class.on]="person.id === persona.person.id"
+          [attr.aria-label]="person.imie + ' ' + person.nazwisko + ', ' + person.opis"
+          (click)="selectPerson(person)"
+        >
+          <span class="oav" [style.background-image]="'url(assets/foto-' + person.id + '.jpg)'"></span>
+          <b>{{ person.imie }}</b>
+          <small>{{ city(person) }}</small>
+        </button>
+      }
+    </div>
+  </div>
+</div>

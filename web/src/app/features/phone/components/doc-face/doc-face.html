@@ -1,0 +1,67 @@
+<span class="ttl">{{ doc().name }}</span>
+@if (doc().plate) {
+  @if (doc().model) {
+    <span class="syl" [class.two]="second()" aria-hidden="true">
+      @if (second()) {
+        <span class="s2" [innerHTML]="secondSilhouette() | trustedHtml"></span>
+      }
+      <span class="s1" [innerHTML]="mainSilhouette() | trustedHtml"></span>
+    </span>
+  }
+  <span class="ov veh">
+    <span class="plate"><i>PL</i><b>{{ doc().plate }}</b></span>
+    <span class="col">
+      <span class="nm">{{ doc().holder }}</span>
+      <span class="dl">
+        @for (cell of doc().f; track $index) {
+          <span><small>{{ cell[0] }}</small><b>{{ cell[1] }}</b></span>
+        }
+      </span>
+    </span>
+  </span>
+} @else {
+  @if (isIdentity()) {
+    <span
+      class="live"
+      role="button"
+      tabindex="-1"
+      aria-label="Mój znak mObywatela: powiększ, aby przyjąć dane"
+      [innerHTML]="znak.svg() | trustedHtml"
+      (click)="receive($event)"
+      (keydown.enter)="receive($event)"
+    ></span>
+  }
+  <span class="ov">
+    @if (doc().photo) {
+      <span class="ph" role="img" [attr.aria-label]="photoLabel"></span>
+    }
+    <span class="col">
+      @if (isIdentity()) {
+        <span class="nm"><span class="pvf">{{ doc().holder }}</span><span class="pvs">{{ shortName() }}</span></span>
+        <span class="dl pv">
+          @for (cell of doc().f; track $index) {
+            <span><small>{{ cell[0] }}</small><b>{{ cell[1] }}</b></span>
+          }
+        </span>
+        <span
+          class="reveal"
+          role="button"
+          tabindex="0"
+          aria-label="Pokaż dane z mDowodu"
+          (pointerdown)="$event.stopPropagation()"
+          (pointerup)="$event.stopPropagation()"
+          (click)="reveal($event)"
+          (keydown.enter)="reveal($event)"
+          (keydown.space)="reveal($event)"
+        ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Pokaż dane</span>
+      } @else {
+        <span class="nm">{{ doc().holder }}</span>
+        <span class="dl">
+          @for (cell of doc().f; track $index) {
+            <span><small>{{ cell[0] }}</small><b>{{ cell[1] }}</b></span>
+          }
+        </span>
+      }
+    </span>
+  </span>
+}

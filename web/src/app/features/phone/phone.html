@@ -1,0 +1,43 @@
+<div
+  class="phone"
+  id="app"
+  #app
+  [class.ukryte]="ui.dataHidden()"
+  [class.chatting]="ui.chatting()"
+  [class.hist]="ui.historyOpen()"
+  [class.menu]="ui.menuOpen()"
+  [class.todo]="ui.todoOpen()"
+  [class.voicing]="ui.voicing()"
+  [attr.data-v]="ui.variant()"
+  [attr.data-agent]="assistant.agentMode() ? '1' : null"
+  [style.--histTop]="geometry() ? geometry()!.historyTop + 'px' : null"
+  [style.--voiceTop]="geometry() ? geometry()!.voiceTop + 'px' : null"
+  [style.--qtopPad]="geometry() ? geometry()!.overlayTopPadding + 'px' : null"
+  [style.--menuTop]="geometry() ? geometry()!.menuTop + 'px' : null"
+  (scroll)="keepScroll()"
+>
+  <div class="island"></div>
+  <div class="status" #status><span id="clock">{{ clock.status() }}</span><span class="sig"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx=".8"/><rect x="4.6" y="4.8" width="3" height="6.2" rx=".8"/><rect x="9.2" y="2.4" width="3" height="8.6" rx=".8"/><rect x="13.8" y="0" width="3" height="11" rx=".8"/></svg><svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.1-1.2A10.3 10.3 0 0 0 8 .5 10.3 10.3 0 0 0 .9 3.4L2 4.6a8.6 8.6 0 0 1 6-2.4Zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.1-1.2A6.9 6.9 0 0 0 8 3.9a6.9 6.9 0 0 0-4.7 1.9L4.4 7A5.2 5.2 0 0 1 8 5.6Zm0 3.3a1.6 1.6 0 0 1 1.2.5L8 10.6 6.8 9.4A1.6 1.6 0 0 1 8 8.9Z"/></svg><i class="bat"></i></span></div>
+
+  <header class="top" id="top" app-top-bar [style.top.px]="geometry()?.top"></header>
+  <app-layout-menu [titleTop]="geometry()?.titleTop ?? null" />
+  <app-history-menu />
+
+  <div class="stackwrap" id="stackwrap" app-document-stack [geometry]="geometry()"></div>
+  <div class="alt" id="alt" app-document-variants [geometry]="geometry()?.alt ?? null"></div>
+
+  <section class="reminders" id="reminders" aria-label="Przypomnienia" app-reminders [style.top.px]="geometry()?.remindersTop"></section>
+
+  <section class="chat" id="chat" aria-live="polite" app-chat-panel [top]="geometry()?.chatTop ?? null" [height]="geometry()?.chatHeight ?? null"></section>
+
+  <section class="voice" id="voice" aria-label="Rozmowa głosowa" app-voice-panel></section>
+
+  <form class="composer" id="composer" app-composer></form>
+
+  <div class="todo" id="todo" app-todo-sheet></div>
+  <div class="sheet" id="detail" role="dialog" aria-modal="true" app-document-detail [framed]="framed()"></div>
+  <div class="auth" id="faceid" app-face-id></div>
+  <div class="homebar"></div>
+  <div id="qrx" app-znak-scanner></div>
+  <div id="zx" app-znak-receive></div>
+</div>

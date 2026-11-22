@@ -1,0 +1,14 @@
+<div class="bar" [class.listening]="ui.listening()" [class.busy]="ui.busy()" [class.speaking]="ui.speaking()" [style.--lvl]="ui.level()">
+  <button type="button" class="ib" id="cam" aria-label="Zrób zdjęcie dokumentu" (click)="camera()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.8-2.5h6.4L17 8.5h3V19H4z"/><circle cx="12" cy="13.5" r="3.4"/></svg></button>
+  <input
+    #prompt
+    id="prompt"
+    enterkeyhint="send"
+    aria-label="Wiadomość"
+    [placeholder]="ui.placeholder()"
+    [formField]="draftForm.text"
+    (focus)="focus()"
+  >
+  <button type="button" class="ib mic" id="mic" aria-label="Powiedz" (click)="microphone()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></button>
+  <button type="submit" class="send" aria-label="Wyślij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18.5v-13M6.5 11 12 5.5l5.5 5.5"/></svg></button>
+</div>

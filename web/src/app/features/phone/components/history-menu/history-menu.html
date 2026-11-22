@@ -1,0 +1,17 @@
+<div class="hmenu" id="hmenu">
+  <div class="scrim" aria-hidden="true" (click)="close()"></div>
+  <div class="panel" role="dialog" aria-label="Historia rozmów">
+    <div class="hh"><span>Rozmowy</span><button id="hnew" type="button" (click)="startNew()">+ Nowa rozmowa</button></div>
+    <div class="hl" id="hlist" data-t="0">
+      @for (entry of entries(); track entry.id) {
+        <button type="button" [attr.data-c]="entry.id" [class.on]="entry.visible" [class.unread]="entry.unread" (click)="open(entry)">
+          <span class="hic"><svg [appIcon]="entry.icon"></svg></span>
+          <span class="mt"><b>{{ entry.title }}</b><small>@if (entry.writing) {<em>pisze…</em>} @else {<ng-container>{{ entry.last }}</ng-container>}</small></span>
+          <span class="hr"><time>{{ entry.clock }}</time>@if (entry.unread) {<i></i>}</span>
+        </button>
+      } @empty {
+        <div class="hempty">{{ i18n.t('Tu pojawią się Twoje rozmowy.') }}</div>
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+<div class="scrim" aria-hidden="true" (click)="close()"></div>
+<div class="tpanel" role="dialog" aria-modal="true" aria-labelledby="todoH">
+  <div class="grab"></div>
+  <div class="th">
+    <h2 id="todoH">Do załatwienia</h2>
+    <button type="button" class="tx-close" id="todoClose" aria-label="Zamknij" (click)="close()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+  </div>
+  <div class="tl">
+    @for (tile of tiles; track $index) {
+      <button type="button" [attr.data-i]="$index" [class.urgent]="tile.u" (click)="open(tile)">
+        <span class="ti"><svg [appIcon]="tile.i"></svg></span>
+        <span class="tx"><b>{{ tile.h }}</b><small>{{ tile.d }}</small><em>{{ tile.s || '' }}</em></span>
+        <svg appIcon="chev"></svg>
+      </button>
+    }
+  </div>
+  <button type="button" class="task" id="todoAsk" (click)="askAll()">Zapytaj asystenta o wszystkie sprawy</button>
+</div>

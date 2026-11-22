@@ -3,7 +3,7 @@
 To prototyp aplikacji, w której zamiast menu i formularzy jest asystent AI: rozmawiasz z nim tekstem albo głosem,
 a on sprawdza dane w (fikcyjnych) rejestrach i załatwia sprawy, każdą czynność potwierdzasz na karcie.
 Wersja na stronie mobywatel.ai działa bez asystenta AI (scenariusze ze skryptu). Ta paczka zawiera pełną wersję:
-serwer w Pythonie z asystentem, rozpoznawaniem i syntezą mowy oraz front aplikacji.
+serwer w Pythonie z asystentem, rozpoznawaniem i syntezą mowy oraz front aplikacji w Angularze.
 
 **Ważne:** to prototyp z fikcyjnymi danymi (osoby, numery PESEL, dokumenty, pojazdy i płatności są zmyślone).
 To nie jest usługa administracji publicznej ani aplikacja mObywatel, nie łączy się z żadnym rejestrem państwowym
@@ -16,12 +16,15 @@ i nie wolno w nim wpisywać prawdziwych danych osobowych. Teksty z kart usług g
   - `serwer/i18n/`: słowniki interfejsu (15 języków poza polskim),
   - `serwer/glosariusz/`: słowniczek dla tłumaczenia rozmowy z asystentem,
   - `serwer/wiedza/`: baza wiedzy z kart usług gov.pl (wyszukiwanie lokalne, bez sieci).
-- `mockup/`: front aplikacji (HTML, CSS, JavaScript, grafiki).
+- `web/`: front aplikacji w Angularze (TypeScript, Bun jako środowisko uruchomieniowe i menedżer pakietów).
+  - `web/src/app/features/phone/`: ekran aplikacji (`/aplikacja`), `web/src/app/features/komputer/`: ekran „komputera” (`/komputer`),
+  - `web/public/assets/`: grafiki.
 - `Dockerfile`, `docker-compose.yml`, `.env.example`.
 
 ## Wymagania
 
 - Python 3.9 lub nowszy (Linux, macOS albo Windows), bez dodatkowych bibliotek, albo Docker.
+- [Bun](https://bun.sh) 1.4 lub nowszy do zbudowania frontu (w Dockerze niepotrzebny, front buduje się w obrazie).
 - Przeglądarka. Głos wymaga dostępu do mikrofonu, a przeglądarki dają go tylko pod adresem `localhost`/`127.0.0.1` albo przez HTTPS.
 - Klucze API (patrz niżej). Wywołania modeli są płatne według cennika dostawcy i obciążają Twoje konto.
 
@@ -48,6 +51,7 @@ Na macOS, gdy zmiennej nie ma, serwer próbuje jeszcze odczytać klucz z pęku k
 
 ```bash
 cd mobywatel-ai
+(cd web && bun install && bun run build)   # front: wynik trafia do web/dist/mobywatel/browser
 export OPENAI_API_KEY="..."          # Twój klucz; pozostałe zmienne opcjonalnie
 python3 serwer/server.py             # albo: python3 serwer/server.py 8080
 ```
@@ -55,6 +59,24 @@ python3 serwer/server.py             # albo: python3 serwer/server.py 8080
 Otwórz http://127.0.0.1:8790/aplikacja (adres `/` też pokazuje aplikację, `/komputer` to ekran „komputera” do przekazywania danych znakiem).
 
 Możesz też trzymać ustawienia w pliku: `cp .env.example .env`, uzupełnij i uruchom `set -a; . ./.env; set +a; python3 serwer/server.py`.
+
+Serwer serwuje zbudowany front z `web/dist/mobywatel/browser`. Adresy aplikacji (`/`, `/aplikacja`, `/komputer`, też z prefiksem języka,
+np. `/de/aplikacja`) dostają `index.html`, a resztę robi routing Angulara.
+
+## Praca nad frontem
+
+Front to aplikacja Angular w katalogu `web/`. Wszystkie polecenia uruchamiasz Bunem:
+
+```bash
+cd web
+bun install
+bun run start      # serwer deweloperski http://localhost:4200, zapytania /api przekazuje do serwera Pythona na porcie 8790
+bun run build      # zbudowanie wersji produkcyjnej do web/dist/mobywatel/browser
+bun run test       # testy jednostkowe (Vitest)
+bun run lint       # ESLint (angular-eslint)
+```
+
+Przy `bun run start` uruchom w drugim terminalu `python3 serwer/server.py` (port 8790). Ustawienia przekierowania są w `web/proxy.conf.json`.
 
 ## Uruchomienie w Dockerze
 
@@ -64,6 +86,7 @@ cp .env.example .env                 # uzupełnij klucze
 docker compose up --build
 ```
 
+Obraz buduje się w dwóch etapach: najpierw Bun (`oven/bun`) buduje front, potem obraz z Pythonem dostaje gotowe pliki.
 Aplikacja będzie pod http://127.0.0.1:8790/aplikacja. Bez Compose:
 `docker build -t mobywatel-ai . && docker run --rm --env-file .env -p 127.0.0.1:8790:8790 mobywatel-ai`.
 
@@ -82,6 +105,7 @@ Aplikacja będzie pod http://127.0.0.1:8790/aplikacja. Bez Compose:
 | `EL_VOICE`, `EL_TTS_MODEL`, `EL_STT_MODEL` | głos z biblioteki ElevenLabs, `eleven_flash_v2_5`, `scribe_v2` | mowa przez ElevenLabs; wybrany głos może wymagać płatnego planu, wtedy ustaw własny `EL_VOICE` |
 | `HOST`, `PORT` | `127.0.0.1`, `8790` | adres i port serwera (w Dockerze `HOST=0.0.0.0`) |
 | `AGENT_LOG` | `serwer/agent.log` | plik dziennika |
+| `WEB_ROOT` | `web/dist/mobywatel/browser` | katalog ze zbudowanym frontem (dawna nazwa `MOCKUP` też działa) |
 
 Nazwy modeli mogą się zmieniać u dostawców: jeśli domyślny model nie jest dostępny na Twoim koncie, ustaw własny.
 
@@ -121,15 +145,15 @@ Zastrzeżenia, zanim zaczniesz:
 
 ## Licencja
 
-Kod prototypu (pliki `.py`, `.js`, `.html`, `.css`, słowniki interfejsu i pliki konfiguracyjne) jest udostępniony na licencji MIT.
+Kod prototypu (pliki `.py`, `.ts`, `.html`, `.css`, słowniki interfejsu i pliki konfiguracyjne) jest udostępniony na licencji MIT.
 Pełny tekst jest w pliku `LICENSE`. Możesz go używać, zmieniać i rozpowszechniać, także komercyjnie,
 pod warunkiem zachowania informacji o autorze i treści licencji.
 
 Licencja MIT nie obejmuje:
 - godła Rzeczypospolitej Polskiej, nazwy, logo i oznaczeń mObywatela ani wyglądu dokumentów
-  (m.in. `mockup/assets/icon-mobywatel.svg`, `logo-mobywatel*`, `card-*`, `strip-*`, `mdowod-ekran.png`).
+  (m.in. `web/public/assets/icon-mobywatel.svg`, `logo-mobywatel*`, `card-*`, `strip-*`, `mdowod-ekran.png`).
   Są w prototypie wyłącznie w celach pokazowych, a ich użycie podlega odrębnym przepisom i prawom ich właścicieli;
-- zdjęć osób z pokazu (`mockup/assets/foto-*.jpg`);
+- zdjęć osób z pokazu (`web/public/assets/foto-*.jpg`);
 - opisów usług w `serwer/wiedza/`, które pochodzą z serwisu gov.pl. Przy ich ponownym wykorzystaniu sprawdź warunki podane na gov.pl.
 
 Osoby i dane w prototypie są fikcyjne. Projekt nie jest usługą administracji publicznej ani oficjalną aplikacją mObywatel.

@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Serwer prototypu: pliki statyczne z ../mockup + API agenta, rozpoznawania mowy i syntezy mowy.
+"""Serwer prototypu: zbudowany front Angular (web/dist/mobywatel/browser) + API agenta, rozpoznawania mowy i syntezy mowy.
+Front buduje się poleceniem `bun run build` w katalogu web/. Inny katalog z plikami frontu wskażesz zmienną WEB_ROOT
+(dawna nazwa MOCKUP też działa).
 Uruchomienie: python3 server.py [port]   (domyślnie 8790)"""
 import json, os, sys, time, uuid, threading, urllib.request, urllib.error, traceback
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -8,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import agent, tlumacz
 
-ROOT = os.environ.get('MOCKUP') or os.path.join(os.path.dirname(HERE), 'mockup')
+ROOT = os.environ.get('WEB_ROOT') or os.environ.get('MOCKUP') or os.path.join(os.path.dirname(HERE), 'web', 'dist', 'mobywatel', 'browser')
 LOG = os.environ.get('AGENT_LOG') or os.path.join(HERE, 'agent.log')
 _lock = threading.Lock()
 KEYS = {}
@@ -161,12 +163,15 @@ class H(SimpleHTTPRequestHandler):
             return self.js(dict(dev=d, kind=v['kind'], kto=v.get('kto'), cel=v.get('cel'), zakres=v.get('zakres')))
         if p == '/v2' or p.startswith('/v2/'):
             self.send_response(301); self.send_header('Location', '/'); self.end_headers(); return
-        if p == '/komputer':
-            self.path = '/komputer.html'
-        if p == '/aplikacja' or p == '/aplikacja/':
-            q = urlparse(self.path).query
-            self.path = '/index.html' + ('?' + q if q else '')
+        self.spa(p)
         return super().do_GET()
+    def do_HEAD(self):
+        self.spa(urlparse(self.path).path)
+        return super().do_HEAD()
+    def spa(self, p):   # ścieżki aplikacji (/aplikacja, /komputer, /de/aplikacja...) dostają index.html, a routing robi Angular
+        if p.startswith('/api/') or os.path.isfile(self.translate_path(p)): return
+        if '.' in p.rsplit('/', 1)[-1]: return   # brakujący plik (np. obrazek) zostaje błędem 404
+        self.path = '/index.html'
     def do_POST(self):
         p = urlparse(self.path).path
         try:
@@ -259,6 +264,8 @@ if __name__ == '__main__':
     try:
         import wiedza; threading.Thread(target=wiedza._wczytaj, daemon=True).start()   # baza kart gov.pl wczytuje się w tle (kilka sekund)
     except Exception as e: print('wiedza:', e)
+    if not os.path.isfile(os.path.join(ROOT, 'index.html')):
+        print('Brak zbudowanego frontu w %s. Zbuduj go: cd web && bun install && bun run build' % ROOT, flush=True)
     srv = ThreadingHTTPServer((host, port), H)
     print('mObywatel: http://%s:%d  (pliki: %s)' % ('127.0.0.1' if host in ('0.0.0.0', '::') else host, port, ROOT), flush=True)
     srv.serve_forever()
