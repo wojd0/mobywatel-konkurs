@@ -1,7 +1,9 @@
 <div class="tiles" id="tiles">
-  <button type="button" class="rsum" [attr.aria-label]="'Do załatwienia: ' + tiles.length + ' sprawy'" (click)="open()">
-    <span class="rdot">{{ tiles.length }}</span>
-    <span class="tx"><b>{{ tiles[0].h }}</b><small><em>{{ tiles[0].d }}</em> · i {{ tiles.length - 1 }} inne sprawy</small></span>
-    <svg appIcon="chev"></svg>
-  </button>
+  @if (tiles(); as items) {
+    <button type="button" class="rsum" [attr.aria-label]="'Do załatwienia: ' + items.length + ' sprawy'" (click)="open()">
+      <span class="rdot">{{ items.length }}</span>
+      <span class="tx"><b>{{ items[0].h }}</b><small><em>{{ items[0].d }}</em> · i {{ items.length - 1 }} inne sprawy</small></span>
+      <svg appIcon="chev"></svg>
+    </button>
+  }
 </div>

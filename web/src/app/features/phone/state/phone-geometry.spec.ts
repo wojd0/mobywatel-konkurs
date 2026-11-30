@@ -53,4 +53,18 @@ describe('computeGeometry', () => {
     expect(variant?.kind).toBe('lista');
     expect(geometry.alt.height).toBe(4 * (variant?.kind === 'lista' ? variant.rowHeight : 0) + 24);
   });
+
+  it('sizes five documents across list and grid variants', () => {
+    const { measure } = setupTest();
+
+    const listGeometry = computeGeometry(measure, false, 'lista', 5);
+    const gridGeometry = computeGeometry(measure, false, 'siatka', 5);
+    const listVariant = listGeometry.alt.variant;
+    const gridVariant = gridGeometry.alt.variant;
+
+    expect(listVariant?.kind).toBe('lista');
+    expect(listGeometry.alt.height).toBe(5 * (listVariant?.kind === 'lista' ? listVariant.rowHeight : 0) + 32);
+    expect(gridVariant?.kind).toBe('siatka');
+    expect(gridGeometry.alt.height).toBeGreaterThan(0);
+  });
 });

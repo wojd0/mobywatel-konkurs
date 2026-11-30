@@ -1,0 +1,102 @@
+<div class="bd-stack">
+  <div class="ui">
+    <div class="hd">
+      <div class="tt">1. Wybierz RCKiK</div>
+    </div>
+    <div class="bd-form-sec">
+      <input
+        type="search"
+        class="bd-search"
+        placeholder="Szukaj RCKiK lub miasta"
+        aria-label="Szukaj RCKiK"
+        [value]="centerQuery()"
+        (input)="centerQuery.set($any($event.target).value)"
+      >
+      <div class="bd-center-list">
+        @for (center of filteredCenters(); track center.id) {
+          <button
+            type="button"
+            class="bd-center-opt"
+            [class.on]="center.id === centerId()"
+            (click)="centerId.set(center.id)"
+          >
+            <div>
+              <b data-t="0">{{ center.name }}</b>
+              <small data-t="0">{{ center.address }}</small>
+            </div>
+          </button>
+        } @empty {
+          <div class="bd-field-hint">Brak RCKiK dla podanej frazy.</div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="ui">
+    <div class="hd">
+      <div class="tt">2. Termin donacji</div>
+    </div>
+    <div class="note" style="margin-bottom: 4px">Oddanie krwi pełnej (450 ml).</div>
+    <div class="bd-form-sec">
+      <label class="bd-form-label" for="bd-date">Dzień wizyty</label>
+      <input
+        id="bd-date"
+        type="date"
+        class="bd-input"
+        [min]="minDate()"
+        [max]="maxDate()"
+        [value]="selectedDate()"
+        (click)="openDatePicker($event)"
+        (input)="onDateChange($event)"
+        (change)="onDateChange($event)"
+      >
+      <small class="bd-field-hint">
+        Zakres dla <span data-t="0">{{ selectedCenter().shortName }}</span>:
+        <span data-t="0">{{ formatDate(minDate()) }} – {{ formatDate(maxDate()) }}</span>
+      </small>
+
+      <label class="bd-form-label" for="bd-time">Godzina rejestracji</label>
+      <select
+        id="bd-time"
+        class="bd-select"
+        [value]="selectedTime()"
+        (change)="onTimeChange($event)"
+      >
+        @for (slot of availableTimes(); track slot) {
+          <option [value]="slot" data-t="0">{{ slot }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="ui">
+    <div class="hd">
+      <div class="tt">3. Szybkie sprawdzenie przed wizytą</div>
+    </div>
+    <div class="bd-form-sec">
+      <div class="bd-checks">
+        <label class="bd-check">
+          <input type="checkbox" [checked]="checkHealth()" (change)="setCheck(checkHealth, $event)">
+          <span>Czuję się zdrowo i nie miałem infekcji w ostatnich 14 dniach.</span>
+        </label>
+        <label class="bd-check">
+          <input type="checkbox" [checked]="checkWeight()" (change)="setCheck(checkWeight, $event)">
+          <span>Moja masa ciała wynosi co najmniej 50 kg.</span>
+        </label>
+        <label class="bd-check">
+          <input type="checkbox" [checked]="checkProcedures()" (change)="setCheck(checkProcedures, $event)">
+          <span>Brak tatuażu, piercingu i zabiegów operacyjnych w ostatnich 6 miesiącach.</span>
+        </label>
+        <label class="bd-check">
+          <input type="checkbox" [checked]="checkMedications()" (change)="setCheck(checkMedications, $event)">
+          <span>Nie przyjmuję leków dyskwalifikujących z oddawania krwi (m.in. antybiotyków, aspiryny/NLPZ, sterydów, leków przeciwzakrzepowych).</span>
+        </label>
+      </div>
+    </div>
+    <div class="bd-card-foot">
+      <button type="button" class="bd-btn-full pri" [disabled]="!canSubmit()" (click)="confirmBooking()">
+        Potwierdź wizytę (Face ID)
+      </button>
+    </div>
+  </div>
+</div>

@@ -10,7 +10,7 @@ from persony import P
 def nr(p): return '%s/2026/%03d %03d' % (p, random.randint(100, 999), random.randint(100, 999))
 def teraz(): return datetime.datetime.now().strftime('%H:%M')
 def plus(dni): return pl(DZIS + datetime.timedelta(days=dni))
-NAZWY = {'dowod': 'Dowód osobisty', 'paszport': 'Paszport', 'prawo_jazdy': 'Prawo jazdy', 'legitymacja': 'Legitymacja studencka', 'kdr': 'Karta Dużej Rodziny'}
+NAZWY = {'dowod': 'Dowód osobisty', 'paszport': 'Paszport', 'prawo_jazdy': 'Prawo jazdy', 'legitymacja': 'Legitymacja studencka', 'kdr': 'Karta Dużej Rodziny', 'hdk': 'mDawca Krwi'}
 DOK_SDZ = ('dowod', 'paszport')  # System Dokumenty Zastrzeżone (ZBP); prawa jazdy tu nie ma
 def pesel_maska(): p = OSOBA['pesel']; return p[:6] + '•••' + p[-2:]
 
@@ -620,3 +620,42 @@ def wykonaj(a, s):
     return dict(kod_wyslany=True, zapisano=False, dalej='poproś o kod i wywołaj tę akcję ponownie z parametrem kod; kod jest ważny 24 godziny'), \
         dict(icon='check', tone='ok', title='Kod wysłany', source='Rejestr Danych Kontaktowych',
              rows=r + [['Potwierdź', 'kodem z SMS-a, w ciągu 24 godzin' if tel else 'kodem z e-maila, w ciągu 24 godzin']])
+
+@akcja('umow_donacje')
+def podglad(a, s):
+    k = P().get('krwiodawstwo')
+    centrum = a.get('centrum') or (k['ulubione_centrum'] if k else 'RCKiK w Twoim mieście')
+    skladnik = a.get('skladnik') or 'Osocze'
+    termin = a.get('termin') or '02.12.2026, 09:30'
+    return dict(icon='calendar', title='Rezerwacja wizyty w RCKiK', source='Ogólnopolski system rejestracji dawców',
+                rows=[['Placówka', centrum], ['Składnik', skladnik], ['Termin', termin]], label='Potwierdź wizytę')
+
+@akcja('umow_donacje')
+def wykonaj(a, s):
+    k = P().get('krwiodawstwo')
+    centrum = a.get('centrum') or (k['ulubione_centrum'] if k else 'RCKiK w Twoim mieście')
+    skladnik = a.get('skladnik') or 'Osocze'
+    termin = a.get('termin') or '02.12.2026, 09:30'
+    s.setdefault('donacje_rezerwacje', []).append(dict(centrum=centrum, skladnik=skladnik, termin=termin))
+    return dict(zarezerwowano=True, centrum=centrum, skladnik=skladnik, termin=termin), \
+        dict(icon='check', tone='ok', title='Wizyta potwierdzona', source=centrum,
+             rows=[['Składnik', skladnik], ['Termin', termin], ['Przypomnienie', 'dodane w mObywatelu']])
+
+@akcja('wydaj_legitymacje_zhdk')
+def podglad(a, s):
+    k = P().get('krwiodawstwo')
+    if not k or not k.get('odznaka_gotowa'):
+        raise ValueError('Nie spełniono jeszcze progu litrażu do wydania odznaki ZHDK.')
+    if s.get('zhdk_wydana'):
+        raise ValueError('Cyfrowa legitymacja ZHDK jest już wydana w Twoim portfelu.')
+    return dict(icon='award', title='Wniosek o odznakę ZHDK', source='Polski Czerwony Krzyż, Ogólnopolski rejestr RCKiK',
+                rows=[['Odznaka', k['odznaka_gotowa']], ['Oddana krew', '%.2f L' % k['suma_l']], ['Uprawnienie ZK', 'aktywacja w IKP']],
+                label='Złóż wniosek')
+
+@akcja('wydaj_legitymacje_zhdk')
+def wykonaj(a, s):
+    k = P().get('krwiodawstwo')
+    s['zhdk_wydana'] = True
+    return dict(wydano=True, odznaka=k['odznaka_gotowa'] if k else 'ZHDK III', uprawnienie_zk=True), \
+        dict(icon='check', tone='ok', title='Wydano cyfrową legitymację ZHDK', source='mObywatel · Portfel',
+             rows=[['Numer', 'ZHDK/2026/08841'], ['Uprawnienie ZK', 'aktywne']])

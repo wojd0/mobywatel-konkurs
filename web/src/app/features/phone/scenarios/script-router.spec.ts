@@ -44,4 +44,28 @@ describe('matchScriptTopic', () => {
 
     expect(topic).toEqual({ kind: 'fallback' });
   });
+
+  it('routes blood donor requests and document display', () => {
+    const inputs = [
+      'Kiedy mogę znowu oddać krew?',
+      'Umów mnie na oddanie osocza w Wodzisławiu',
+      'Potrzebuję zaświadczenia do PIT za krew',
+      'Wydaj cyfrową legitymację ZHDK i pokaż leki ZK',
+      'Chcę wnioskować o odznakę ZHDK III stopnia',
+      'Pokaż legitymację HDK',
+      'Pokaż mDawca Krwi',
+    ];
+
+    const topics = inputs.map((text) => matchScriptTopic(text));
+
+    expect(topics).toEqual([
+      { kind: 'bloodWhen' },
+      { kind: 'bloodBook' },
+      { kind: 'bloodCert' },
+      { kind: 'bloodZhdk' },
+      { kind: 'bloodZhdk' },
+      { kind: 'doc', doc: 'hdk' },
+      { kind: 'doc', doc: 'hdk' },
+    ]);
+  });
 });

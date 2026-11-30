@@ -101,8 +101,10 @@ export class ZnakTransfer {
   }
 
   showOwnZnak(): void {
+    const opts = this.scanFlow?.options as ScanOptions | undefined;
+    const cel = opts?.doc === 'hdk' ? 'krwiodawca' : undefined;
     this.finishScan({ ok: false });
-    setTimeout(() => void this.receive({}), 330);
+    setTimeout(() => void this.receive(cel ? { cel } : {}), 330);
   }
 
   async lookup(token: number): Promise<OwnerLookup> {

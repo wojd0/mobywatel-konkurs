@@ -41,7 +41,8 @@ PERSONY['marta'] = dict(
     dokumenty={'dowod': dict(nazwa='Dowód osobisty', numer='ABC 123456', wydany='20.05.2021', wazny_do='2031-05-20', organ='Prezydent m.st. Warszawy', e_dowod=True),
                'paszport': dict(nazwa='Paszport', numer='EP 4471029', wazny_do='2029-06-30', organ='Wojewoda Mazowiecki'),
                'prawo_jazdy': dict(nazwa='Prawo jazdy', numer='01234/20/1465', wazny_do='2035-06-30', kategorie='B'),
-               'kdr': dict(nazwa='Karta Dużej Rodziny', numer='2024/118 554', wazny_do='bezterminowo')},
+               'kdr': dict(nazwa='Karta Dużej Rodziny', numer='2024/118 554', wazny_do='bezterminowo'),
+               'hdk': dict(nazwa='mDawca Krwi', numer='HDK/2026/11904', wazny_do='bezterminowo')},
     paszport_opis='EP 4471029, ważny do 30.06.2029', dzieci_paszporty='brak paszportów',
     pojazdy=[dict(nr='WX 4521K', marka='Toyota Corolla 1.8 Hybrid', model='Toyota Corolla', dop='Toyoty', kolor='srebrny', rok=2021, vin='SB1Z93BE10E215501',
                   oc_do='2026-10-29', ubezpieczyciel='Warta', polisa='908 123 456 789', oc_auto=True, badanie_do='2027-04-12', licznik='58 210 km (12.04.2026)')],
@@ -75,6 +76,14 @@ PERSONY['marta'] = dict(
     partnerzy_kdr=KDR_ULGI('Warszawa'),
     bilety=[dict(przewoznik='PKP Intercity', trasa='Warszawa Centralna → Kraków Główny', kiedy='24.10.2026, 7:15', miejsce='wagon 5, miejsce 43', pociag='IC 5302 „Mehoffer"')],
     konto='PL •• 4412', liczba_osob=5,
+    krwiodawstwo=dict(
+        grupa='A RhD+', nr='HDK/2026/11904', ulubione_centrum='RCKiK w Warszawie', stan_grupy='niski',
+        suma_l=0.90, donacji=2, karta_grupy_krwi='brak (wymagane min. 3 donacje)',
+        terminy=[['Krew pełna', 'możesz oddać już dziś'], ['Płytki krwi', 'możesz oddać już dziś'], ['Osocze', 'możesz oddać już dziś'], ['Granulocyty', 'możesz oddać już dziś']],
+        donacje_2026=[['RCKiK w Warszawie', '0,90 L (2 donacje)']], suma_2026_l=0.90, pit_2026_zl=117.00,
+        ostatnia=dict(data='05.10.2026', centrum='RCKiK w Warszawie', skladnik='Krew pełna', ilosc='450 ml', hemoglobina='12,80 g/dL'),
+        nastepna_odznaka='ZHDK III stopnia (5,00 L)', odznaka_gotowa=None,
+    ),
     zalatwienia_extra=[],
 )
 
@@ -93,7 +102,8 @@ PERSONY['jan'] = dict(
     dokumenty={'dowod': dict(nazwa='Dowód osobisty', numer='CDE 778812', wazny_do='2030-05-20', organ='Prezydent Miasta Krakowa', e_dowod=True),
                'paszport': dict(nazwa='Paszport', numer='EZ 1180442', wazny_do='2031-02-11', organ='Wojewoda Małopolski'),
                'prawo_jazdy': dict(nazwa='Prawo jazdy', numer='00871/12/1261', wazny_do='2033-09-30', kategorie='B, C'),
-               'kdr': dict(nazwa='Karta Dużej Rodziny', numer='2021/044 117', wazny_do='bezterminowo')},
+               'kdr': dict(nazwa='Karta Dużej Rodziny', numer='2021/044 117', wazny_do='bezterminowo'),
+               'hdk': dict(nazwa='mDawca Krwi', numer='HDK/2021/04821', wazny_do='bezterminowo')},
     paszport_opis='EZ 1180442, ważny do 11.02.2031', dzieci_paszporty='Michał i Hanna mają paszporty, Igor nie',
     pojazdy=[dict(nr='KR 7G210', marka='Skoda Octavia Combi 2.0 TDI', model='Skoda Octavia Combi', dop='Octavii', kolor='granatowy', rok=2020, vin='TMBJJ7NX5LY061208',
                   oc_do='2027-03-02', ubezpieczyciel='PZU', polisa='1021 448 120', oc_auto=True, badanie_do='2027-01-15', licznik='142 880 km (15.01.2026)'),
@@ -131,6 +141,14 @@ PERSONY['jan'] = dict(
     partnerzy_kdr=KDR_ULGI('Kraków'),
     bilety=[dict(przewoznik='PKP Intercity', trasa='Kraków Główny → Warszawa Centralna', kiedy='27.10.2026, 6:05', miejsce='wagon 12, miejsce 71', pociag='EIP 1000 „Pendolino"')],
     konto='PL •• 9031', liczba_osob=5,
+    krwiodawstwo=dict(
+        grupa='0 RhD+', nr='HDK/2021/04821', ulubione_centrum='RCKiK w Krakowie', stan_grupy='krytyczny',
+        suma_l=8.80, donacji=20, karta_grupy_krwi='gotowa do wydania (min. 3 donacje spełnione)',
+        terminy=[['Krew pełna', 'za 21 dni (21.12.2026)'], ['Płytki krwi', 'możesz oddać już dziś'], ['Osocze', 'możesz oddać już dziś'], ['Granulocyty', 'możesz oddać już dziś']],
+        donacje_2026=[['RCKiK w Krakowie', '1,55 L (4 donacje)'], ['TO Wodzisław Śląski (RCKiK Racibórz)', '0,45 L (1 donacja)']], suma_2026_l=2.00, pit_2026_zl=260.00,
+        ostatnia=dict(data='26.10.2026', centrum='TO Wodzisław Śląski (RCKiK Racibórz)', skladnik='Krew pełna', ilosc='450 ml', hemoglobina='13,60 g/dL'),
+        nastepna_odznaka='ZHDK II stopnia (12,00 L)', odznaka_gotowa='ZHDK III stopnia (6,00 L)',
+    ),
     zalatwienia_extra=[],
 )
 
@@ -229,7 +247,7 @@ PERSONY['kacper'] = dict(
     zalatwienia_extra=[['Miejsce głosowania', 'jesteś w rejestrze w Elblągu, możesz na stałe przepisać się do obwodu w Gdańsku']],
 )
 
-DOMYSLNA = 'marta'
+DOMYSLNA = 'jan'
 _ctx = threading.local()
 def ustaw(osoba):
     _ctx.p = PERSONY.get(osoba or DOMYSLNA, PERSONY[DOMYSLNA])

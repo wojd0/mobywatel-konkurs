@@ -18,7 +18,9 @@ import { TopBar } from './components/top-bar/top-bar';
 import { VoicePanel } from './components/voice-panel/voice-panel';
 import { ZnakReceive } from './components/znak-receive/znak-receive';
 import { ZnakScanner } from './components/znak-scanner/znak-scanner';
+import { PersonId } from './models/person.model';
 import { ScriptScenarios } from './scenarios/script-scenarios';
+import { BloodDonorStore } from './state/blood-donor-store';
 import { Persona } from './state/persona';
 import { PhoneMeasure, computeGeometry } from './state/phone-geometry';
 import { PhoneUi } from './state/phone-ui';
@@ -45,7 +47,7 @@ import { ZnakTransfer } from './znak/znak-transfer';
   templateUrl: './phone.html',
   styleUrl: './phone.css',
   encapsulation: ViewEncapsulation.None,
-  providers: [PhoneUi, Persona, ChatStore, ZnakTransfer, ScriptScenarios, VoiceIo, AgentApi, Assistant],
+  providers: [PhoneUi, Persona, BloodDonorStore, ChatStore, ZnakTransfer, ScriptScenarios, VoiceIo, AgentApi, Assistant],
   host: {
     '(document:keydown)': 'keydown($event)',
     '(document:visibilitychange)': 'visibilityChanged()',
@@ -56,7 +58,8 @@ export class Phone {
   protected readonly ui = inject(PhoneUi);
   protected readonly clock = inject(Clock);
   protected readonly assistant = inject(Assistant);
-  private readonly persona = inject(Persona);
+  protected readonly persona = inject(Persona);
+  protected readonly donor = inject(BloodDonorStore);
   private readonly znak = inject(ZnakTransfer);
   private readonly app = viewChild.required<ElementRef<HTMLElement>>('app');
   private readonly status = viewChild.required<ElementRef<HTMLElement>>('status');
@@ -108,6 +111,7 @@ export class Phone {
       this.assistant.closeHistory();
     } else {
       this.ui.detailOpen.set(false);
+      this.ui.hdkView.set('main');
       this.assistant.exitChat();
     }
     if (this.znak.scannerOpen()) {
@@ -115,6 +119,22 @@ export class Phone {
     } else if (this.znak.receiveOpen()) {
       this.znak.finishReceive({ ok: false });
     }
+  }
+
+  protected switchPerson(id: PersonId): void {
+    this.persona.switchTo(id);
+  }
+
+  protected openHdk(): void {
+    if (this.donor.hasProfile) {
+      this.assistant.exitChat();
+      this.ui.openDetail('hdk');
+    }
+  }
+
+  protected askBlood(): void {
+    this.ui.detailOpen.set(false);
+    this.assistant.startTopic(this.persona.person.ask.hdk || 'Jak zostać dawcą krwi?');
   }
 
   protected visibilityChanged(): void {

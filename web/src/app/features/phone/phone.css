@@ -7,12 +7,12 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{background:#d9dce4;font-family:var(--sans);color:var(--ink);display:flex;align-items:center;justify-content:center;
+body{background:#d9dce4;font-family:var(--sans);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:36px;
   -webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 
-.phone{position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;background:var(--bg);
+.phone{position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;background:var(--bg);flex:none;
   box-shadow:0 0 0 10px #16171a,0 0 0 11px #3b3d42,0 50px 90px -20px rgba(20,22,30,.45)}
 @media (max-width:520px){body{display:block;background:var(--bg)}.phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none}}
 
@@ -175,8 +175,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .auth.on .box{transform:none}
 .auth svg{width:62px;height:62px}
 .auth .ok{display:none;color:#5fd38a}
-.auth.done .face{display:none}.auth.done .ok{display:block}
-.auth .face{animation:scan 1s ease-in-out infinite}
+.auth.done .fid{display:none}.auth.done .ok{display:block}
+.auth .fid{animation:scan 1s ease-in-out infinite}
 @keyframes scan{50%{opacity:.45}}
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -405,12 +405,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .rsum:active{filter:brightness(.97)}
 
 /* arkusz „Do załatwienia” */
-.todo{position:absolute;inset:0;z-index:40;pointer-events:none}
-.todo .scrim{position:absolute;inset:0;background:rgba(15,20,35,.28);opacity:0;transition:opacity .25s}
+.phone > .todo{position:absolute;inset:0;z-index:40;pointer-events:none}
+.phone > .todo .scrim{position:absolute;inset:0;background:rgba(15,20,35,.28);opacity:0;transition:opacity .25s}
 .tpanel{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:26px 26px 0 0;padding:8px 16px max(env(safe-area-inset-bottom),26px);transform:translateY(102%);transition:transform .38s var(--ease);box-shadow:0 -10px 40px -10px rgba(15,25,60,.25);max-height:85%;display:flex;flex-direction:column}
-.phone.todo .todo{pointer-events:auto}
-.phone.todo .todo .scrim{opacity:1}
-.phone.todo .tpanel{transform:none}
+.phone.todo-open > .todo{pointer-events:auto}
+.phone.todo-open > .todo .scrim{opacity:1}
+.phone.todo-open .tpanel{transform:none}
 .tpanel .grab{width:38px;height:5px;border-radius:3px;background:rgba(0,0,0,.14);margin:0 auto 10px;flex:none}
 .tpanel .th{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 12px;flex:none}
 .tpanel h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.015em}
@@ -620,3 +620,25 @@ html:not([lang="pl"]) .quick{gap:6px;margin-left:0;margin-right:0}
 html:not([lang="pl"]) .quick button{flex:1 1 0;width:auto;min-width:0;font-size:12px;line-height:15px}
 
 app-root,app-phone{display:contents}
+
+/* mDawca Krwi (HDK) awers + siatka 5 kart */
+.phone[data-v="siatka"] .alt{overflow-y:auto;scrollbar-width:none}.phone[data-v="siatka"] .alt::-webkit-scrollbar{display:none}
+.face .hdk-blood{display:block;margin-top:2cqw}
+.face .hdk-blood small{display:block;font-size:2.9cqw;line-height:1.2;opacity:.78;letter-spacing:.01em}
+.face .hdk-blood b{display:block;font-size:4cqw;line-height:1.25;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.face .hdk-blood + .dl{margin-top:2cqw}
+@container (max-width:240px){.face .hdk-blood{margin-top:1.4cqw}.face .hdk-blood small{display:none}.face .hdk-blood b{font-size:4cqw}}
+
+/* Panel demonstracyjny na desktopie (ukryty poniżej 960px) */
+.demo-rail{width:310px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-radius:24px;padding:20px;box-shadow:0 24px 50px -24px rgba(15,25,60,.28)}
+.demo-rail h1{margin:0 0 8px;font-size:19px;line-height:24px;font-weight:700;letter-spacing:-.02em}
+.demo-rail p{margin:0 0 14px;font-size:13.5px;line-height:19px;color:var(--ink2)}
+.demo-sec{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);margin:12px 0 7px}
+.demo-people,.demo-actions{display:flex;flex-direction:column;gap:7px}
+.demo-people button{text-align:left;padding:9px 12px;border-radius:13px;background:var(--bg);border:1.5px solid transparent}
+.demo-people button.on{background:var(--red-wash);border-color:var(--red)}
+.demo-people b{display:block;font-size:13.5px;font-weight:600}
+.demo-people small{display:block;font-size:12px;color:var(--ink2);margin-top:1px}
+.demo-actions button{padding:10px 12px;border-radius:13px;background:var(--bg);font-size:13.5px;font-weight:600;text-align:center}
+.demo-actions button.pri{background:var(--red);color:#fff}
+@media (max-width:959px){.demo-rail{display:none}}

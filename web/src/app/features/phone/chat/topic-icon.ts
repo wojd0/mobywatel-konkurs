@@ -2,6 +2,7 @@ import { normalize } from '../../../core/text/normalize';
 import { IconName } from '../../../shared/icon/icons';
 
 const TOPICS: readonly (readonly [RegExp, IconName])[] = [
+  [/krwiodaw|krew|krwi|donacj|rckik|zhdk|osocz|plytk|grupa krwi/, 'drop'],
   [/portfel|zgubil|ukrad|zastrz/, 'shield'],
   [/stluczk|kolizj|wypadek|auto|samoch|pojazd|\boc\b|ubezpiecz/, 'car'],
   [/urodzi|dzieck|noworod/, 'baby'],

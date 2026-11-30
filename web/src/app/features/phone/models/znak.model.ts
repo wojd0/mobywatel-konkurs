@@ -1,6 +1,6 @@
 import { PersonData } from './person.model';
 
-export type ScopeKey = 'tozsamosc' | 'pelnoletnosc' | 'prawo_jazdy' | 'mstluczka';
+export type ScopeKey = 'tozsamosc' | 'pelnoletnosc' | 'prawo_jazdy' | 'mstluczka' | 'krwiodawca';
 
 export type ScopeField = keyof PersonData | 'foto';
 

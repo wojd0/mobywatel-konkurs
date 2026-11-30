@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="600" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6b0d22"/>
+      <stop offset="48%" stop-color="#9e1432"/>
+      <stop offset="100%" stop-color="#4e0817"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.18" r="0.65">
+      <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg)"/>
+  <rect width="600" height="400" fill="url(#glow)"/>
+  <path d="M-40 285 C110 215, 250 345, 420 265 C515 220, 575 245, 640 210" stroke="#fff" stroke-opacity="0.07" stroke-width="2.5"/>
+  <path d="M-40 315 C120 245, 260 375, 435 295 C530 250, 585 275, 640 240" stroke="#fff" stroke-opacity="0.06" stroke-width="2"/>
+  <path d="M-40 345 C135 275, 275 405, 450 325 C540 280, 590 305, 640 270" stroke="#fff" stroke-opacity="0.05" stroke-width="1.5"/>
+  <g>
+    <polygon points="585.2,266.4 522.4,329.2 433.6,329.2 370.8,266.4 370.8,177.6 433.6,114.8 522.4,114.8 585.2,177.6" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2" stroke-linejoin="round"/>
+    <g fill="#ffffff" fill-opacity="0.16" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="25.7" text-anchor="middle"><text x="412.9" y="261.1" transform="rotate(-121.0 412.9 261.1)">H</text><text x="405.1" y="243.5" transform="rotate(-106.5 405.1 243.5)">O</text><text x="402.0" y="224.6" transform="rotate(-91.9 402.0 224.6)">N</text><text x="403.8" y="205.4" transform="rotate(-77.4 403.8 205.4)">O</text><text x="410.4" y="187.3" transform="rotate(-62.9 410.4 187.3)">R</text><text x="421.2" y="171.5" transform="rotate(-48.3 421.2 171.5)">O</text><text x="438.1" y="157.3" transform="rotate(-31.6 438.1 157.3)">W</text><text x="457.0" y="149.0" transform="rotate(-16.0 457.0 149.0)">Y</text><text x="482.3" y="146.1" transform="rotate(3.2 482.3 146.1)">D</text><text x="500.5" y="149.4" transform="rotate(17.2 500.5 149.4)">A</text><text x="519.8" y="158.5" transform="rotate(33.4 519.8 158.5)">W</text><text x="535.8" y="172.7" transform="rotate(49.5 535.8 172.7)">C</text><text x="546.0" y="188.1" transform="rotate(63.5 546.0 188.1)">A</text><text x="553.5" y="213.2" transform="rotate(83.3 553.5 213.2)">K</text><text x="553.4" y="231.7" transform="rotate(97.3 553.4 231.7)">R</text><text x="547.7" y="252.3" transform="rotate(113.5 547.7 252.3)">W</text><text x="540.0" y="265.9" transform="rotate(125.3 540.0 265.9)">I</text></g>
+    <text x="478" y="323" text-anchor="middle" fill="#ffffff" fill-opacity="0.16" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="24">✱PCK✱</text>
+    <circle cx="478" cy="222" r="64" stroke="#ffffff" stroke-opacity="0.16" stroke-width="9"/>
+    <path d="M459 168 H497 V203 H532 V241 H497 V276 H459 V241 H424 V203 H459 Z" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M464 173 H492 V208 H527 V236 H492 V271 H464 V236 H429 V208 H464 Z" fill="#ffffff" fill-opacity="0.08"/>
+  </g>
+  <rect width="600" height="220" fill="url(#sheen)"/>
+  <g>
+    <rect x="506" y="30" width="60" height="60" rx="14" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1"/>
+    <path d="M536 41 C536 41 550 57.5 550 66.5 C550 74.2 543.7 80.5 536 80.5 C528.3 80.5 522 74.2 522 66.5 C522 57.5 536 41 536 41 Z" fill="#ffffff"/>
+    <rect x="533.8" y="60" width="4.4" height="13" rx="1" fill="#8e122d"/>
+    <rect x="529.5" y="64.3" width="13" height="4.4" rx="1" fill="#8e122d"/>
+  </g>
+</svg>

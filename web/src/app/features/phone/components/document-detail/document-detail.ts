@@ -7,6 +7,7 @@ import { Assistant } from '../../assistant/assistant';
 import { Persona } from '../../state/persona';
 import { PhoneUi } from '../../state/phone-ui';
 import { ZnakTransfer } from '../../znak/znak-transfer';
+import { BloodDonorDetail } from '../blood-donor/blood-donor-detail';
 import { DocFace } from '../doc-face/doc-face';
 
 type QuickAction = 'qr' | 'data' | 'pesel' | 'lost' | 'ask';
@@ -33,7 +34,7 @@ const DOCUMENT_ACTIONS: readonly QuickButton[] = [
 
 @Component({
   selector: 'div[app-document-detail]',
-  imports: [DocFace, Icon],
+  imports: [BloodDonorDetail, DocFace, Icon],
   templateUrl: './document-detail.html',
   host: { '[class.on]': 'ui.detailOpen()' },
 })
@@ -52,11 +53,42 @@ export class DocumentDetail {
     const id = this.ui.detailDoc();
     return id ? this.persona.doc(id) : null;
   });
+  protected readonly isHdk = computed(() => this.doc()?.id === 'hdk');
   protected readonly showScreen = computed(() => this.doc()?.id === 'dowod' && !!this.doc()?.screen);
   protected readonly actions = computed(() => (this.doc()?.id === 'dowod' ? IDENTITY_ACTIONS : DOCUMENT_ACTIONS));
 
+  protected readonly navTitle = computed(() => {
+    const doc = this.doc();
+    if (!doc) {
+      return '';
+    }
+    if (doc.id !== 'hdk') {
+      return doc.name;
+    }
+    switch (this.ui.hdkView()) {
+      case 'visits':
+        return 'Wizyty i wyniki';
+      case 'book':
+        return 'Umów donację';
+      case 'main':
+      default:
+        return doc.name;
+    }
+  });
+
   protected close(): void {
     this.ui.detailOpen.set(false);
+    this.ui.hdkView.set('main');
+  }
+
+  protected handleBack(): void {
+    if (this.isHdk()) {
+      if (this.ui.hdkView() !== 'main') {
+        this.ui.hdkView.set('main');
+        return;
+      }
+    }
+    this.close();
   }
 
   protected run(action: QuickAction): void {

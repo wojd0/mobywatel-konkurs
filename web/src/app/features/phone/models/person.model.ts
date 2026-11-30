@@ -2,7 +2,7 @@ import { IconName } from '../../../shared/icon/icons';
 
 export type Row = readonly [string, string];
 
-export type DocumentId = 'dowod' | 'kdr' | 'pj' | 'auto' | 'leg';
+export type DocumentId = 'dowod' | 'kdr' | 'hdk' | 'pj' | 'auto' | 'leg';
 
 export interface VehicleRef {
   plate: string;
@@ -18,6 +18,7 @@ export interface WalletDocument {
   sub: string;
   alert?: string;
   photo?: boolean;
+  bloodGroup?: string;
   holder: string;
   line: string;
   f: readonly Row[];
@@ -30,7 +31,7 @@ export interface WalletDocument {
   more?: readonly VehicleRef[];
 }
 
-export type TileKey = 'letter' | 'oc' | 'pay' | 'renew' | 'todo';
+export type TileKey = 'letter' | 'oc' | 'pay' | 'renew' | 'todo' | 'blood';
 
 export interface Tile {
   i: IconName;
@@ -55,6 +56,8 @@ export interface PersonData {
   pojazd_kolor: string;
   oc: string;
   adres: string;
+  krwiodawca?: string;
+  grupa_krwi?: string;
 }
 
 export type PersonId = 'marta' | 'jan' | 'ewa' | 'kacper';

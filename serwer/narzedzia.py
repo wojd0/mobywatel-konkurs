@@ -48,6 +48,7 @@ ODCZYTY = [
     T('partnerzy_kdr', 'Ulgi ustawowe i partnerzy Karty Dużej Rodziny (wyszukiwarka partnerów na empatia.gov.pl).', {'kategoria': S()}),
     T('analizuj_wiadomosc', 'Analizuje podejrzanego SMS-a lub e-mail: sprawdza domeny na Liście Ostrzeżeń CERT Polska i osobno ocenia typowe cechy oszustwa.', {'tresc': S()}, ['tresc']),
     T('bilety', 'Bilety kolejowe z połączonego konta Bilkom. Bilet kupisz w Bilkomie lub u przewoźnika, nie tutaj.'),
+    T('krwiodawstwo', 'Ogólnopolski rejestr krwiodawcy (zsumowany ze wszystkich RCKiK): grupa krwi, terminy donacji, suma oddanych litrów, podsumowanie do PIT (130 zł/L), odznaki ZHDK, stany krwi w ulubionym centrum i leki ZK.'),
     T('ustaw_przypomnienie', 'Ustawia przypomnienie w aplikacji (bez potwierdzania).', {'kiedy': S(d='np. 25.10.2026, 9:00'), 'tresc': S()}, ['kiedy', 'tresc']),
 ]
 
@@ -85,18 +86,20 @@ AKCJE = [
     T('zaloz_firme', 'Wniosek CEIDG-1 o założenie jednoosobowej działalności (kody PKD 2025). Nazwę firmy i formę opodatkowania MUSI podać użytkowniczka: jeśli ich nie podała, najpierw zapytaj (bez wywoływania tego narzędzia). Zgłoszenia do ubezpieczeń w ZUS i VAT-R nie złożysz w aplikacji.',
       {'nazwa': S(d='nazwa podana przez użytkowniczkę, z jej imieniem i nazwiskiem'), 'pkd': ARR(), 'data_rozpoczecia': S(d='DD.MM.RRRR'), 'forma_opodatkowania': S(e=['skala', 'liniowy', 'ryczałt'])}, ['nazwa', 'pkd', 'data_rozpoczecia', 'forma_opodatkowania']),
     T('aktualizuj_dane_kontaktowe', 'Zmienia telefon lub e-mail w Rejestrze Danych Kontaktowych. Najpierw bez kodu: wysyła kod na nowy numer lub adres. Gdy użytkowniczka poda kod, wywołaj ponownie z kodem, żeby zapisać zmianę.', {'telefon': S(), 'email': S(), 'kod': S(d='kod z SMS-a lub e-maila, gdy już go dostała')}),
+    T('umow_donacje', 'Rezerwuje wizytę na oddanie krwi lub jej składników w wybranym centrum RCKiK w Polsce.', {'centrum': S(d='np. RCKiK w Krakowie lub TO Wodzisław Śląski'), 'skladnik': S(e=['Krew pełna', 'Osocze', 'Płytki krwi', 'Granulocyty']), 'termin': S(d='DD.MM.RRRR, GG:MM')}, ['skladnik']),
+    T('wydaj_legitymacje_zhdk', 'Wydaje cyfrową legitymację Zasłużonego Honorowego Dawcy Krwi (ZHDK) i aktywuje uprawnienie ZK po spełnieniu wymaganego litrażu (6 L mężczyzna / 5 L kobieta).'),
 ]
 
 UI = [
     T('przekaz_dane', 'Usługa „Potwierdź swoje dane”: gdy KTOŚ INNY (strona internetowa na komputerze, wypożyczalnia, hotel, urzędnik, kasa muzeum, kasjerka, druga osoba z telefonem) chce dostać lub sprawdzić dane UŻYTKOWNICZKI. Otwiera skaner: ona skanuje znak mObywatela odbiorcy (na jego telefonie, stronie albo w okienku), widzi, kto prosi i o jakie dane (zakres ustala odbiorca), i potwierdza Face ID. Zwraca wynik (komu i co przekazano albo że odmówiła). Nie wymaga osobnej akcji.',
-      {'kto': S(d='kto prosi o dane, jeśli wiadomo, np. Wypożyczalnia samochodów'), 'dokument': S(e=['dowod', 'pj', 'kdr', 'auto', 'legitymacja'], d='który dokument jest sprawdzany; domyślnie dowod')}),
+      {'kto': S(d='kto prosi o dane, jeśli wiadomo, np. Wypożyczalnia samochodów'), 'dokument': S(e=['dowod', 'pj', 'kdr', 'hdk', 'auto', 'legitymacja'], d='który dokument jest sprawdzany; domyślnie dowod')}),
     T('przyjmij_dane', 'Gdy UŻYTKOWNICZKA chce dostać lub sprawdzić dane INNEJ osoby: tożsamość (tozsamosc), pełnoletność np. klienta w sklepie (pelnoletnosc; funkcja zapowiadana, dziś w mObywatelu sprawdza się cały mDowód), prawo jazdy (prawo_jazdy), a przy stłuczce dane drugiego kierowcy (mstluczka). Pokazuje na jej ekranie duży znak mObywatela z wybranym zakresem; tamta osoba skanuje go w swoim mObywatelu przyciskiem Potwierdź swoje dane i potwierdza u siebie. Zwraca otrzymane dane.',
       {'cel': S(e=['tozsamosc', 'pelnoletnosc', 'prawo_jazdy', 'mstluczka'])}, ['cel']),
     T('zaproponuj_odpowiedzi', 'Pokazuje 2–4 przyciski z odpowiedziami lub następnymi krokami. Wywołaj NA KOŃCU swojej wypowiedzi, gdy zadajesz pytanie zamknięte lub proponujesz dalsze kroki. Po tym czekasz na użytkowniczkę.',
       {'opcje': S('array', items=S(), d='krótkie etykiety, maks. 4 słowa')}, ['opcje']),
     T('wybor_wielokrotny', 'Pokazuje listę do zaznaczenia kilku pozycji (np. co było w portfelu) z przyciskiem Dalej. Po tym czekasz na odpowiedź.',
       {'opcje': S('array', items=S())}, ['opcje']),
-    T('pokaz_dokument', 'Wyświetla dokument z portfela w rozmowie.', {'dokument': S(e=['dowod', 'prawo_jazdy', 'kdr', 'pojazd', 'legitymacja'])}, ['dokument']),
+    T('pokaz_dokument', 'Wyświetla dokument z portfela w rozmowie.', {'dokument': S(e=['dowod', 'prawo_jazdy', 'kdr', 'hdk', 'pojazd', 'legitymacja'])}, ['dokument']),
     T('zakoncz_rozmowe', 'Kończy rozmowę i wraca na ekran główny aplikacji (w rozmowie głosowej wyłącza mikrofon). Wywołaj, gdy użytkowniczka żegna się albo mówi, że to wszystko i nie ma więcej spraw, po krótkim pożegnaniu w tekście.'),
 ]
 for t in ODCZYTY:

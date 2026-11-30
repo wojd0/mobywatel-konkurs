@@ -7,6 +7,8 @@ export type VoiceState = 'idle' | 'listen' | 'stt' | 'think' | 'speak' | 'wait';
 
 export type FaceIdState = 'off' | 'scan' | 'done';
 
+export type HdkView = 'main' | 'visits' | 'book';
+
 export const VOICE_STATE_TEXT: Readonly<Record<VoiceState, string>> = {
   idle: 'Dotknij, aby mówić',
   listen: 'Słucham…',
@@ -40,6 +42,7 @@ export class PhoneUi {
   readonly detailOpen = signal(false);
   readonly detailDoc = signal<DocumentId | null>(null);
   readonly detailData = signal(false);
+  readonly hdkView = signal<HdkView>('main');
   readonly variant = signal<LayoutVariant>(this.initialVariant());
   readonly carouselIndex = signal(0);
   readonly faceId = signal<FaceIdState>('off');
@@ -63,9 +66,10 @@ export class PhoneUi {
     this.input?.blur();
   }
 
-  openDetail(id: DocumentId): void {
+  openDetail(id: DocumentId, hdkView: HdkView = 'main'): void {
     this.detailDoc.set(id);
     this.detailData.set(false);
+    this.hdkView.set(hdkView);
     this.detailOpen.set(true);
   }
 

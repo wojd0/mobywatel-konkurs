@@ -10,7 +10,7 @@ import { ZnakTransfer } from '../../znak/znak-transfer';
   selector: 'span[app-doc-face]',
   imports: [TrustedHtml],
   templateUrl: './doc-face.html',
-  host: { class: 'face' },
+  host: { class: 'face', '[class.hdk-face]': 'isHdk()' },
 })
 export class DocFace {
   private readonly ui = inject(PhoneUi);
@@ -21,6 +21,7 @@ export class DocFace {
   readonly doc = input.required<WalletDocument>();
 
   protected readonly isIdentity = computed(() => this.doc().id === 'dowod');
+  protected readonly isHdk = computed(() => this.doc().id === 'hdk');
   protected readonly shortName = computed(() => {
     const parts = this.doc().holder.split(' ');
     return parts.length > 1 ? parts.slice(0, -1).join(' ') : this.doc().holder;

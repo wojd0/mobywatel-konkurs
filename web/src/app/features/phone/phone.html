@@ -6,7 +6,7 @@
   [class.chatting]="ui.chatting()"
   [class.hist]="ui.historyOpen()"
   [class.menu]="ui.menuOpen()"
-  [class.todo]="ui.todoOpen()"
+  [class.todo-open]="ui.todoOpen()"
   [class.voicing]="ui.voicing()"
   [attr.data-v]="ui.variant()"
   [attr.data-agent]="assistant.agentMode() ? '1' : null"
@@ -41,3 +41,32 @@
   <div id="qrx" app-znak-scanner></div>
   <div id="zx" app-znak-receive></div>
 </div>
+
+<aside class="demo-rail" aria-label="Panel demonstracyjny mDawca Krwi">
+  <h1>mDawca Krwi</h1>
+  <p>Cyfrowy dokument mDawca Krwi łączy donacje z różnych centrów w kraju, bez papierowych przeniesień akt.</p>
+
+  <div class="demo-sec">Osoba w pokazie</div>
+  <div class="demo-people">
+    <button type="button" [class.on]="persona.person.id === 'jan'" (click)="switchPerson('jan')">
+      <b>Jan Wiśniewski · <span data-t="0">0 RhD+</span></b>
+      <small>Kraków + Wodzisław Śl. · 8,80 L · ZHDK III</small>
+    </button>
+    <button type="button" [class.on]="persona.person.id === 'marta'" (click)="switchPerson('marta')">
+      <b>Marta Kowalska · <span data-t="0">A RhD+</span></b>
+      <small>Warszawa · 0,90 L · 2 donacje</small>
+    </button>
+    <button type="button" [class.on]="persona.person.id === 'kacper'" (click)="switchPerson('kacper')">
+      <b>Kacper Zieliński</b>
+      <small>Gdańsk · profil bez mDawcy Krwi</small>
+    </button>
+  </div>
+
+  <div class="demo-sec">Szybki start</div>
+  <div class="demo-actions">
+    @if (donor.hasProfile) {
+      <button type="button" class="pri" (click)="openHdk()">Otwórz mDawca Krwi</button>
+    }
+    <button type="button" (click)="askBlood()">Zapytaj asystenta o donację</button>
+  </div>
+</aside>

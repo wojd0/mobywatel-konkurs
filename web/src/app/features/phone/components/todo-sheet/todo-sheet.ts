@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { Icon } from '../../../../shared/icon/icon';
 import { Assistant } from '../../assistant/assistant';
 import { Tile } from '../../models/person.model';
+import { BloodDonorStore } from '../../state/blood-donor-store';
 import { Persona } from '../../state/persona';
 import { PhoneUi } from '../../state/phone-ui';
 
@@ -14,7 +15,13 @@ import { PhoneUi } from '../../state/phone-ui';
 export class TodoSheet {
   protected readonly ui = inject(PhoneUi);
   private readonly assistant = inject(Assistant);
-  protected readonly tiles = inject(Persona).person.tiles;
+  private readonly donor = inject(BloodDonorStore);
+  private readonly baseTiles = inject(Persona).person.tiles;
+
+  protected readonly tiles = computed(() => [
+    ...this.donor.bookedAppointmentTiles(),
+    ...this.baseTiles,
+  ]);
 
   protected close(): void {
     this.assistant.closeTodo();

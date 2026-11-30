@@ -118,11 +118,11 @@ export function computeGeometry(measure: PhoneMeasure, chatting: boolean, varian
     chatTop,
     chatHeight: H - chatTop - comp + 14,
     remindersTop: remTop,
-    alt: computeAltGeometry(variant, restTop, restAvail, W),
+    alt: computeAltGeometry(variant, restTop, restAvail, W, count),
   };
 }
 
-export function computeAltGeometry(variant: LayoutVariant, top: number, h: number, W: number): AltGeometry {
+export function computeAltGeometry(variant: LayoutVariant, top: number, h: number, W: number, count = 4): AltGeometry {
   switch (variant) {
     case 'karuzela': {
       const cardWidth = Math.min(W - 40, (h - 10 - 54) * 1.5);
@@ -138,23 +138,25 @@ export function computeAltGeometry(variant: LayoutVariant, top: number, h: numbe
     }
     case 'lista': {
       const rowW = W - 32;
-      const rowHeight = Math.max(40, Math.min(104, (h - 3 * 8) / 4));
+      const rows = Math.max(1, count);
+      const rowHeight = Math.max(40, Math.min(104, (h - (rows - 1) * 8) / rows));
       const s = Math.max(rowW / 400, rowHeight / 100);
       const avatar = Math.round(Math.min(52 * s + 4, rowHeight - 6));
       const paddingLeft = Math.round(24 * s + (52 * s - avatar) / 2);
-      return { top, height: 4 * rowHeight + 3 * 8, variant: { kind: 'lista', rowHeight, avatar, paddingLeft, tight: rowHeight < 70, extraTight: rowHeight < 52 } };
+      return { top, height: rows * rowHeight + (rows - 1) * 8, variant: { kind: 'lista', rowHeight, avatar, paddingLeft, tight: rowHeight < 70, extraTight: rowHeight < 52 } };
     }
     case 'siatka': {
       const itemWidth = (W - 32 - 12) / 2;
+      const gridRows = Math.max(1, Math.ceil(count / 2));
       let miniWidth = itemWidth;
       let captionHeight = 40;
-      if (2 * (miniWidth / 1.5 + captionHeight) + 12 > h) {
+      if (gridRows * (miniWidth / 1.5 + captionHeight) + (gridRows - 1) * 12 > h) {
         captionHeight = 34;
-        miniWidth = Math.max(72, ((h - 12) / 2 - captionHeight) * 1.5);
+        miniWidth = Math.max(72, ((h - (gridRows - 1) * 12) / gridRows - captionHeight) * 1.5);
       }
       return {
         top,
-        height: 2 * (miniWidth / 1.5 + captionHeight) + 12,
+        height: gridRows * (miniWidth / 1.5 + captionHeight) + (gridRows - 1) * 12,
         variant: { kind: 'siatka', itemWidth, miniWidth, miniHeight: miniWidth / 1.5, tight: captionHeight < 40 },
       };
     }

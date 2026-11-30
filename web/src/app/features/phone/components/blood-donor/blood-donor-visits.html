@@ -1,0 +1,129 @@
+<div class="bd-stack">
+  <div class="bd-filters">
+    <label class="bd-filter" [class.on]="!!dateFrom()">
+      <span>Od</span>
+      @if (dateFrom()) {
+        <span data-t="0">{{ formatDate(dateFrom()) }}</span>
+      }
+      <input type="date" aria-label="Data od" [value]="dateFrom()" [max]="dateTo() || null" (click)="openPicker($event)" (change)="dateFrom.set(inputValue($event))">
+    </label>
+    <label class="bd-filter" [class.on]="!!dateTo()">
+      <span>Do</span>
+      @if (dateTo()) {
+        <span data-t="0">{{ formatDate(dateTo()) }}</span>
+      }
+      <input type="date" aria-label="Data do" [value]="dateTo()" [min]="dateFrom() || null" (click)="openPicker($event)" (change)="dateTo.set(inputValue($event))">
+    </label>
+    <label class="bd-filter" [class.on]="!!component()">
+      <span>{{ componentLabel() }}</span>
+      <svg appIcon="chev"></svg>
+      <select aria-label="Rodzaj donacji" [value]="component()" (change)="component.set(inputValue($event))">
+        <option value="">Wszystkie rodzaje</option>
+        @for (item of componentOptions; track item.value) {
+          <option [value]="item.value">{{ item.label }}</option>
+        }
+      </select>
+    </label>
+    <label class="bd-filter" [class.on]="!!centerId()">
+      <span [attr.data-t]="centerId() ? '0' : null">{{ centerLabel() }}</span>
+      <svg appIcon="chev"></svg>
+      <select aria-label="RCKiK" [value]="centerId()" (change)="centerId.set(inputValue($event))">
+        <option value="">Wszystkie RCKiK</option>
+        @for (center of centerOptions(); track center.id) {
+          <option [value]="center.id" data-t="0">{{ center.name }}</option>
+        }
+      </select>
+    </label>
+    @if (hasFilters()) {
+      <button type="button" class="bd-filter-clear" (click)="clearFilters()">Wyczyść</button>
+    }
+  </div>
+
+  <div class="ui">
+    @for (visit of filteredVisits(); track visit.id) {
+      <button type="button" class="bd-visit-row" (click)="openVisit(visit)">
+        <div class="bd-vr-tx">
+          <b><span data-t="0">{{ formatDate(visit.date) }}</span> · {{ visit.componentLabel }}</b>
+          <small data-t="0">{{ visit.centerName }} · {{ visit.volumeMl }} ml</small>
+        </div>
+        <svg class="bd-vr-chev" appIcon="chev"></svg>
+      </button>
+    } @empty {
+      <div class="note">Brak donacji dla wybranych filtrów.</div>
+    }
+  </div>
+</div>
+
+<div class="bd-vsheet" [class.on]="sheetOpen()" [attr.aria-hidden]="!sheetOpen()">
+  <div class="scrim" aria-hidden="true" (click)="closeVisit()"></div>
+  <div class="bd-vpanel" role="dialog" aria-modal="true" aria-labelledby="bdVisitH">
+    <div class="grab"></div>
+    @if (selectedVisit(); as visit) {
+      <div class="th">
+        <h2 id="bdVisitH"><span data-t="0">{{ formatDate(visit.date) }}</span> · {{ visit.componentLabel }}</h2>
+        <button type="button" class="tx-close" aria-label="Zamknij" (click)="closeVisit()"><svg appIcon="x"></svg></button>
+      </div>
+      <div class="ui bd-vbody">
+        <div class="rows">
+          <div class="row"><span>Donacja nr</span><b data-t="0">{{ visit.visitNumber }}</b></div>
+          <div class="row"><span>Centrum</span><b data-t="0">{{ visit.centerName }}</b></div>
+          <div class="row"><span>Składnik</span><b>{{ visit.componentLabel }}</b></div>
+          <div class="row"><span>Objętość / ekwiwalent</span><b data-t="0">{{ visit.volumeMl }} ml ({{ visit.equivalentMl }} ml)</b></div>
+        </div>
+
+        @if (visit.fullMorphology; as labs) {
+          <div class="note" style="margin-top: 8px">
+            Pełna morfologia (wykonywana co 5. donację) — wyniki poglądowe. Po oficjalny wynik skontaktuj się ze swoim RCKiK.
+          </div>
+          <div class="bd-labs">
+            @for (m of labs; track m.shortName) {
+              <div class="bd-lab-item">
+                <div class="bd-lab-top">
+                  <span>{{ m.name }}</span>
+                  <b data-t="0">{{ formatNum(m.value) }} {{ m.unit }}</b>
+                </div>
+                <div class="bd-lab-bar" aria-hidden="true">
+                  <span class="bd-lab-dot" [style.left.%]="dotPercent(m)"></span>
+                </div>
+                <div class="bd-lab-norm">Norma: <span data-t="0">{{ formatNum(m.min) }} – {{ formatNum(m.max) }} {{ m.unit }}</span></div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="bd-labs">
+            <div class="bd-lab-item">
+              <div class="bd-lab-top">
+                <span>Hemoglobina (badanie wstępne)</span>
+                <b data-t="0">{{ formatNum(visit.hemoglobin) }} g/dL</b>
+              </div>
+              <div class="bd-lab-bar" aria-hidden="true">
+                <span class="bd-lab-dot" [style.left.%]="hemoglobinPercent(visit.hemoglobin)"></span>
+              </div>
+              <div class="bd-lab-norm">Norma: <span data-t="0">{{ hemoglobinRange() }}</span> · pełna morfologia co 5. donację</div>
+            </div>
+          </div>
+        }
+
+        <div class="bd-card-foot">
+          <button type="button" class="bd-btn-full light" (click)="showEmployerCert.set(!showEmployerCert())">
+            {{ showEmployerCert() ? 'Ukryj zaświadczenie do pracy' : 'Zaświadczenie do pracy (2 dni wolne)' }}
+          </button>
+        </div>
+
+        @if (showEmployerCert()) {
+          <div class="bd-cert-preview">
+            <h4>Zaświadczenie dla pracodawcy (art. 9a)</h4>
+            <div class="rows">
+              <div class="row"><span>Dawca</span><b data-t="0">{{ person.imie }} {{ person.nazwisko }}</b></div>
+              <div class="row"><span>PESEL</span><b data-t="0">{{ person.moje.pesel }}</b></div>
+              <div class="row"><span>Data donacji</span><b data-t="0">{{ formatDate(visit.date) }}</b></div>
+              <div class="row"><span>Placówka</span><b data-t="0">{{ visit.centerName }}</b></div>
+              <div class="row"><span>Zwolnienie</span><b>Dzień donacji + dzień następny (2 dni)</b></div>
+              <div class="row"><span>Kod weryfikacji</span><b data-t="0">{{ certCode(visit) }}</b></div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

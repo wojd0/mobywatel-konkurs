@@ -60,6 +60,14 @@ Otwórz http://127.0.0.1:8790/aplikacja (adres `/` też pokazuje aplikację, `/k
 
 Możesz też trzymać ustawienia w pliku: `cp .env.example .env`, uzupełnij i uruchom `set -a; . ./.env; set +a; python3 serwer/server.py`.
 
+Skrypt `serwer/start.sh` robi to wszystko za jednym razem: wczytuje `.env` (jeśli jest), buduje front, gdy brakuje buildu, i uruchamia serwer.
+
+```bash
+serwer/start.sh              # port z PORT albo 8790
+serwer/start.sh 8080         # inny port
+serwer/start.sh --build      # zbuduj front od nowa przed startem
+```
+
 Serwer serwuje zbudowany front z `web/dist/mobywatel/browser`. Adresy aplikacji (`/`, `/aplikacja`, `/komputer`, też z prefiksem języka,
 np. `/de/aplikacja`) dostają `index.html`, a resztę robi routing Angulara.
 
@@ -76,7 +84,17 @@ bun run test       # testy jednostkowe (Vitest)
 bun run lint       # ESLint (angular-eslint)
 ```
 
-Przy `bun run start` uruchom w drugim terminalu `python3 serwer/server.py` (port 8790). Ustawienia przekierowania są w `web/proxy.conf.json`.
+Najprościej uruchomić front i serwer jednym poleceniem z głównego katalogu repozytorium:
+
+```bash
+./dev.sh             # front na http://localhost:4200, serwer na porcie 8790
+./dev.sh --open      # opcje trafiają do ng serve
+```
+
+Skrypt wczytuje `.env` (jeśli jest), przebudowuje front po zmianach w `web/` i restartuje serwer po zmianach w plikach `.py` i `.jsonl` w `serwer/`.
+Serwer działa tu zawsze na porcie 8790, bo tam trafiają zapytania `/api`. Ctrl+C zatrzymuje oba procesy.
+
+Przy samym `bun run start` uruchom w drugim terminalu `python3 serwer/server.py` (port 8790). Ustawienia przekierowania są w `web/proxy.conf.json`.
 
 ## Uruchomienie w Dockerze
 

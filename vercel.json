@@ -1,0 +1,10 @@
+{
+  "buildCommand": "cd web && bun install && bun run build",
+  "outputDirectory": "web/dist/mobywatel/browser",
+  "rewrites": [
+    {
+      "source": "/((?!api/|assets/|.*\\..*).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

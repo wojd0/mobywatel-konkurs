@@ -23,13 +23,15 @@ Run these commands in `web/`:
 3. Run the unit tests: `bun run test`.
 4. Run the linter: `bun run lint`. Fix all errors.
 
-For development, run `bun run start` and the Python server at the same time. The dev server sends `/api/` requests to port 8790 (`web/proxy.conf.json`).
+For development, run `./dev.sh` from the repository root. It starts the dev server and the Python server in watch mode. The Python server restarts when a `.py` or `.jsonl` file in `serwer/` changes. The dev server sends `/api/` requests to port 8790 (`web/proxy.conf.json`).
 
 ## Server
 
 1. Build the frontend first.
 2. Start the server from the repository root: `python3 serwer/server.py`. The default port is 8790.
 3. To serve a different frontend folder, set `WEB_ROOT`. The old name `MOCKUP` also works.
+
+The `serwer/start.sh` script does these steps without Docker. It loads `.env`, builds the frontend if the build is missing, and starts the server. Use `--build` to build the frontend again. Give a port as the last argument.
 
 The server sends `index.html` for app paths, for example `/aplikacja`, `/komputer`, and `/de/aplikacja`. Angular does the routing. Paths that start with `/api/` and missing files with an extension get a 404 response.
 

@@ -107,8 +107,8 @@
             <em>{{ doc.line }}</em>
           }
         </span>
-        @if (doc.alert) {
-          <span class="pill">{{ doc.alert }}</span>
+        @if (docAlert(doc); as alert) {
+          <span class="pill">{{ alert }}</span>
         } @else {
           <span class="chev"><svg appIcon="chev"></svg></span>
         }
@@ -129,8 +129,8 @@
           </span>
           <span class="gcap">
             <b>{{ doc.name }}</b>
-            @if (doc.alert) {
-              <span class="bad"><svg appIcon="alert"></svg>{{ doc.alert }}</span>
+            @if (docAlert(doc); as alert) {
+              <span class="bad"><svg appIcon="alert"></svg>{{ alert }}</span>
             } @else {
               <span class="good"><svg appIcon="check"></svg>{{ doc.sub }}</span>
             }
@@ -142,8 +142,8 @@
 }
 
 <ng-template #status>
-  @if (current().alert) {
-    <span class="bad"><svg appIcon="alert"></svg>{{ current().alert }}</span><span class="sep"></span>{{ current().sub }}
+  @if (docAlert(current()); as alert) {
+    <span class="bad"><svg appIcon="alert"></svg>{{ alert }}</span><span class="sep"></span>{{ current().sub }}
   } @else {
     <span class="good"><svg appIcon="check"></svg>Dokument ważny</span><span class="sep"></span>{{ current().sub }}
   }

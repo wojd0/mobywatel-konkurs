@@ -1,0 +1,72 @@
+@switch (view()) {
+  @case ('visits') {
+    <app-blood-donor-visits />
+  }
+  @case ('book') {
+    <app-blood-donor-booking />
+  }
+  @default {
+    <div class="bigcard" [style.background-image]="'url(' + doc().img + ')'"><span app-doc-face [doc]="doc()"></span></div>
+    <div class="valid">
+      <svg appIcon="check"></svg>
+      <span>Dokument ważny</span>
+      @if (donor.zhdkIssued() && donor.badgeProgress()?.highestUnlocked; as zhdk) {
+        <span class="bd-valid-note" data-t="0">{{ zhdk.shortName }}</span>
+      }
+    </div>
+
+    <div class="ui">
+      <div class="rows" style="padding-top: 2px">
+        @for (item of donor.eligibility(); track item.component) {
+          <div class="row">
+            <span>{{ item.label }}</span>
+            @if (item.eligible) {
+              <b class="bd-txt-ok">Możesz oddać</b>
+            } @else {
+              <b class="bd-txt-muted">Za {{ item.daysRemaining }} dni · <span data-t="0">{{ formatDate(item.earliestDate) }}</span></b>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="quick">
+      <button type="button" (click)="confirmData()"><i><svg appIcon="scan"></svg></i>Potwierdź dane</button>
+      <button type="button" (click)="ui.hdkView.set('visits')"><i><svg appIcon="results"></svg></i>Wizyty i wyniki</button>
+      <button type="button" (click)="ui.hdkView.set('book')"><i><svg appIcon="book"></svg></i>Umów donację</button>
+      <button type="button" (click)="openAssistant()"><i><svg appIcon="dots"></svg></i>Asystent</button>
+    </div>
+
+    @if (donor.bookedAppointments()[0]; as nextBooking) {
+      <div class="ui">
+        <div class="bd-card-hd">
+          <div class="tt">Umówiona wizyta: {{ nextBooking.componentLabel }}</div>
+          <button type="button" class="bd-inline-link" (click)="cancelTarget.set(nextBooking)">Odwołaj</button>
+        </div>
+        <div class="rows">
+          <div class="row"><span>Termin</span><b data-t="0">{{ formatDate(nextBooking.date) }}, {{ nextBooking.time }}</b></div>
+          <div class="row"><span>Placówka</span><b data-t="0">{{ nextBooking.centerName }}</b></div>
+        </div>
+      </div>
+    }
+  }
+}
+
+@if (cancelTarget(); as booking) {
+  <div class="bd-confirm">
+    <div class="scrim" aria-hidden="true" (click)="cancelTarget.set(null)"></div>
+    <div class="bd-confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="bdCancelH" aria-describedby="bdCancelD">
+      <div class="bd-confirm-tx">
+        <h2 id="bdCancelH">Odwołać wizytę?</h2>
+        <p id="bdCancelD">
+          {{ booking.componentLabel }} · <span data-t="0">{{ formatDate(booking.date) }}, {{ booking.time }}</span><br>
+          <span data-t="0">{{ booking.centerName }}</span>
+        </p>
+      </div>
+      <div class="bd-confirm-actions">
+        <button type="button" (click)="cancelTarget.set(null)">Nie</button>
+        <button type="button" class="danger" (click)="confirmCancel(booking)">Odwołaj</button>
+      </div>
+    </div>
+  </div>
+}

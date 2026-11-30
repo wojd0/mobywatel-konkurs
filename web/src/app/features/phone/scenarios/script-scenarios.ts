@@ -1,7 +1,9 @@
 import { Service, inject } from '@angular/core';
 import { dayDate, daysFromNow, hourMinute } from '../../../core/time/format';
 import { ChatStore } from '../chat/chat-store';
-import { DocumentId, TileKey } from '../models/person.model';
+import { RCKIK_CENTERS, STOCK_META, ZK_MEDICINES } from '../data/blood-donor.data';
+import { DocumentId, Row, TileKey } from '../models/person.model';
+import { BloodDonorStore, formatIsoDatePl, formatLitersPl } from '../state/blood-donor-store';
 import { Persona } from '../state/persona';
 import { PhoneUi } from '../state/phone-ui';
 import { ZnakTransfer } from '../znak/znak-transfer';
@@ -17,6 +19,7 @@ interface WalletLoss {
 export class ScriptScenarios {
   private readonly chat = inject(ChatStore);
   private readonly persona = inject(Persona);
+  private readonly donor = inject(BloodDonorStore);
   private readonly ui = inject(PhoneUi);
   private readonly znak = inject(ZnakTransfer);
   private readonly state = { zastrz: false, zab: false, uniew: false };
@@ -54,6 +57,14 @@ export class ScriptScenarios {
         return this.letter();
       case 'oc':
         return this.oc();
+      case 'bloodWhen':
+        return this.bloodWhen();
+      case 'bloodBook':
+        return this.bloodBook();
+      case 'bloodCert':
+        return this.bloodCert();
+      case 'bloodZhdk':
+        return this.bloodZhdk();
       case 'pay':
         return this.pay();
       case 'kdr':
@@ -71,6 +82,8 @@ export class ScriptScenarios {
         return this.letter();
       case 'oc':
         return this.oc();
+      case 'blood':
+        return this.bloodWhen();
       case 'pay':
         return this.pay();
       case 'renew':
@@ -499,15 +512,20 @@ export class ScriptScenarios {
 
   async todo(): Promise<void> {
     await this.chat.say('Oto, co czeka na Ciebie:');
+    const allTiles = [
+      ...this.donor.bookedAppointmentTiles(),
+      ...this.persona.person.tiles,
+    ];
     await this.chat.card({
       type: 'todo',
       title: 'Do załatwienia',
-      source: 'Skrzynka, ePłatności, CEPiK',
-      entries: [
-        { title: 'Pismo z Urzędu Skarbowego', detail: 'Odpowiedź do 26.10', action: 'Otwórz', open: () => this.letter() },
-        { title: 'Koniec okresu OC Toyoty 29.10', detail: 'Za 11 dni', action: 'Sprawdź', open: () => this.oc() },
-        { title: 'Podatek od nieruchomości', detail: '210 zł do 16.11', action: 'Zapłać', open: () => this.pay() },
-      ],
+      source: 'Skrzynka, ePłatności, CEPiK, RCKiK',
+      entries: allTiles.map((tile) => ({
+        title: tile.h,
+        detail: tile.d,
+        action: tile.k === 'pay' ? 'Zapłać' : tile.k === 'blood' ? 'Sprawdź' : 'Otwórz',
+        open: () => this.runTile(tile.k),
+      })),
     });
   }
 
@@ -648,9 +666,158 @@ export class ScriptScenarios {
     ]);
   }
 
+  async bloodWhen(): Promise<void> {
+    if (!this.donor.hasProfile || !this.donor.profile) {
+      return this.becomeDonor();
+    }
+    const profile = this.donor.profile;
+    const center = this.donor.favoriteCenter();
+    const stock = STOCK_META[center.stocks[profile.bloodGroup]].label.toLowerCase();
+    const rows: Row[] = [
+      ['Grupa krwi', profile.bloodGroup],
+      [`Stan w ${center.shortName}`, stock],
+      ...this.donor.eligibility().map(
+        (e): Row => [
+          e.label,
+          e.eligible ? 'możesz oddać już dziś' : `za ${e.daysRemaining} dni (${formatIsoDatePl(e.earliestDate)})`,
+        ],
+      ),
+    ];
+    await this.chat.info({
+      icon: 'drop',
+      title: 'Terminy donacji i stany krwi',
+      source: 'Ogólnopolski rejestr RCKiK',
+      rows,
+    });
+    const whole = this.donor.eligibility().find((e) => e.component === 'krew_pelna');
+    if (whole && !whole.eligible) {
+      await this.chat.say(
+        `Po ostatniej donacji w Wodzisławiu Śląskim na krew pełną poczekasz do <b>${formatIsoDatePl(whole.earliestDate)}</b>, ale <b>osocze i płytki krwi</b> możesz oddać już teraz. W ${center.shortName} stan grupy <b>${profile.bloodGroup}</b> jest <b>${stock}</b>.`,
+      );
+    } else {
+      await this.chat.say(`Możesz oddać krew pełną, osocze lub płytki już dziś. W ${center.shortName} stan grupy <b>${profile.bloodGroup}</b> jest <b>${stock}</b>.`);
+    }
+    this.chat.chips([
+      { label: 'Umów donację', go: () => this.bloodBook() },
+      { label: 'Zaświadczenie do PIT', go: () => this.bloodCert() },
+    ]);
+  }
+
+  async bloodBook(): Promise<void> {
+    if (!this.donor.hasProfile) {
+      return this.becomeDonor();
+    }
+    const fav = this.donor.favoriteCenter();
+    const alt = RCKIK_CENTERS.find((c) => c.id === 'wodzislaw') ?? RCKIK_CENTERS[1];
+    const eligibleComp = this.donor.eligibility().find((e) => e.eligible) ?? this.donor.eligibility()[0];
+    await this.chat.say('W którym centrum RCKiK chcesz oddać krew lub osocze? Dane między wszystkimi centrami synchronizują się automatycznie.');
+    const chooseSlot = async (centerId: string, centerName: string) => {
+      await this.chat.confirmCard({
+        icon: 'calendar',
+        title: 'Rezerwacja wizyty w RCKiK',
+        source: 'Ogólnopolski system rejestracji dawców',
+        rows: [
+          ['Placówka', centerName],
+          ['Składnik', eligibleComp.label],
+          ['Termin', '02.12.2026, 09:30'],
+          ['Dokument', 'mDawca Krwi / mDowód'],
+        ],
+        note: 'Na miejscu wypełnisz końcową ankietę kwalifikacyjną i przejdziesz badanie hemoglobiny.',
+        label: 'Potwierdź wizytę',
+        then: async () => {
+          this.donor.bookAppointment({
+            centerId,
+            component: eligibleComp.component,
+            date: '2026-12-02',
+            time: '09:30',
+          });
+          await this.chat.result({
+            title: 'Wizyta potwierdzona',
+            source: centerName,
+            rows: [
+              ['Składnik', eligibleComp.label],
+              ['Termin', '02.12.2026, 09:30'],
+              ['Przypomnienie', 'dodane na ekran główny'],
+            ],
+          });
+        },
+      });
+    };
+    this.chat.chips([
+      { label: fav.shortName, go: () => chooseSlot(fav.id, fav.name) },
+      ...(alt.id !== fav.id ? [{ label: alt.shortName, go: () => chooseSlot(alt.id, alt.name) }] : []),
+      {
+        label: 'Wybierz termin w kalendarzu',
+        go: async () => {
+          await this.chat.say('Otwieram ekran rezerwacji w dokumencie mDawca Krwi.');
+          this.ui.openDetail('hdk', 'book');
+        },
+      },
+    ]);
+  }
+
+  async bloodCert(): Promise<void> {
+    if (!this.donor.hasProfile) {
+      return this.becomeDonor();
+    }
+    const sum = this.donor.yearSummary(2026);
+    const rows: Row[] = [
+      ['Okres', 'Rok 2026 (wszystkie RCKiK)'],
+      ...sum.byCenter.map((c): Row => [c.centerName, `${formatLitersPl(c.liters)} L (${c.count} don.)`]),
+      ['Łącznie oddano', `${formatLitersPl(sum.totalLiters)} L`],
+      ['Ulga w PIT (130 zł/L)', `${sum.pitDeductionPln.toFixed(2).replace('.', ',')} zł`],
+    ];
+    await this.chat.info({
+      icon: 'doc',
+      title: 'Zbiorcze zaświadczenie do PIT',
+      source: 'Ogólnopolski rejestr dawców krwi',
+      rows,
+      note: 'Dane z wszystkich centrów RCKiK są zsumowane automatycznie — nie musisz składać wniosku o przeniesienie akt.',
+    });
+    this.chat.chips([{ label: 'Umów donację', go: () => this.bloodBook() }]);
+  }
+
+  async bloodZhdk(): Promise<void> {
+    if (!this.donor.hasProfile || !this.donor.profile) {
+      return this.becomeDonor();
+    }
+    const bp = this.donor.badgeProgress();
+    const medsPreview = ZK_MEDICINES.slice(0, 3)
+      .map((m) => m.name)
+      .join(', ');
+    await this.chat.info({
+      icon: 'award',
+      title: 'Odznaki ZHDK i leki (ZK)',
+      source: 'RCKiK, wykaz MZ dla ZHDK',
+      rows: [
+        ['Oddano łącznie', `${formatLitersPl(this.donor.totalLiters())} L`],
+        ['Status ZHDK', this.donor.zhdkIssued() ? `Wydana (${bp?.highestUnlocked?.shortName})` : bp?.nextBadge ? `Do ${bp.nextBadge.shortName}: ${formatLitersPl(bp.nextTargetLiters)} L` : 'Aktywna'],
+        ['Przykładowe leki ZK', medsPreview],
+      ],
+      note: 'Receptę z kodem uprawnienia ZK wystawia lekarz. Aktualną listę leków znajdziesz w mojeIKP.',
+    });
+    this.chat.chips([{ label: 'Kiedy mogę oddać krew?', go: () => this.bloodWhen() }]);
+  }
+
+  private async becomeDonor(): Promise<void> {
+    await this.chat.info({
+      icon: 'drop',
+      title: 'Jak zostać honorowym dawcą krwi?',
+      source: 'RCKiK, twojakrew.pl',
+      rows: [
+        ['Wiek i waga', '18–65 lat, min. 50 kg'],
+        ['Dokument', 'Wystarczy mDowód w aplikacji'],
+        ['Dni wolne', '2 dni zwolnienia z pracy lub uczelni'],
+      ],
+      note: 'Po pierwszej donacji dokument mDawca Krwi oraz wyniki badań pojawią się automatycznie w portfelu mObywatela.',
+    });
+    this.chat.chips([{ label: 'Co mam do załatwienia?', go: () => this.todo() }]);
+  }
+
   async fallback(): Promise<void> {
     await this.chat.say('Tego w tej wersji jeszcze nie załatwię. Najbliżej pasuje:');
     this.chat.chips([
+      ...(this.donor.hasProfile ? [{ label: 'Kiedy mogę oddać krew?', go: () => this.bloodWhen() }] : []),
       { label: 'Co mam do załatwienia?', go: () => this.todo() },
       { label: 'Zgubiłam portfel', go: () => this.portfel() },
       { label: 'Kupuję używane auto', go: () => this.auto() },

@@ -49,7 +49,7 @@ DRUGA_STRONA = dict(kierowca='Piotr Nowak', pojazd='Opel Astra, WPI 22R31', mode
 def stan_poczatkowy():
     """zastrzezone: dokumenty w Systemie Dokumenty Zastrzeżone (banki, ZBP), cofalne w aplikacji;
     uniewaznione: unieważnione w rejestrze państwowym (nieodwracalne); zawieszone: {'dowod': 'DD.MM.RRRR'}."""
-    return dict(pesel=P()['pesel_stan'], zastrzezone=[], uniewaznione=[], zawieszone={}, zaplacone=[], pisma_wyslane=[], dzieci_nowe=[])
+    return dict(pesel=P()['pesel_stan'], zastrzezone=[], uniewaznione=[], zawieszone={}, zaplacone=[], pisma_wyslane=[], dzieci_nowe=[], zhdk_wydana=False, donacje_rezerwacje=[])
 
 def sylw(p):
     """Dane do sylwetki pojazdu w aplikacji (model i kolor z CEPiK)."""
@@ -468,11 +468,28 @@ def r_bilety(a, s):
     return dict(bilety=P()['bilety']), dict(icon='doc', title='Bilet: ' + b['trasa'].replace(' Centralna', '').replace(' Główny', ''), source='Bilkom (bilety kolejowe w mObywatelu)',
         rows=[['Kiedy', b['kiedy']], ['Miejsce', b['miejsce']], ['Pociąg', b['pociag']]])
 
+def r_krwiodawstwo(a, s):
+    k = P().get('krwiodawstwo')
+    if not k:
+        return dict(dawca=False, wskazowka='Aby zostać dawcą krwi: 18–65 lat, waga min. 50 kg, mDowód w dowolnym RCKiK.'), \
+            dict(icon='drop', title='Krwiodawstwo', source='Ogólnopolski rejestr RCKiK',
+                 rows=[['Status', 'brak zarejestrowanych donacji'], ['Wymagania', '18–65 lat, min. 50 kg, mDowód']])
+    zhdk_st = 'wydana cyfrowo (ZHDK III)' if s.get('zhdk_wydana') else (k['odznaka_gotowa'] + ' (gotowa do wydania)' if k.get('odznaka_gotowa') else 'kolejna: ' + k['nastepna_odznaka'])
+    rows = [['Grupa krwi', k['grupa']], ['Oddano łącznie', '%.2f L (%d donacji)' % (k['suma_l'], k['donacji'])],
+            ['Ulubione RCKiK', '%s (stan %s: %s)' % (k['ulubione_centrum'], k['grupa'], k['stan_grupy'])],
+            ['Odznaka ZHDK', zhdk_st],
+            ['Ulga PIT 2026', '%.2f zł (%.2f L ze wszystkich RCKiK)' % (k['pit_2026_zl'], k['suma_2026_l'])]] + k['terminy']
+    return dict(dawca=True, dane=k, zhdk_wydana=bool(s.get('zhdk_wydana')), rezerwacje=s.get('donacje_rezerwacje', [])), \
+        dict(icon='drop', title='Krwiodawstwo: %s' % k['grupa'], source='Ogólnopolski rejestr RCKiK', rows=rows)
+
 def r_ustaw_przypomnienie(a, s):
     return dict(ustawiono=True, kiedy=a.get('kiedy'), tresc=a.get('tresc')), dict(icon='bell', tone='ok', title='Przypomnienie ustawione', rows=[['Kiedy', a.get('kiedy', '')], ['O czym', a.get('tresc', '')]])
 
 def r_do_zalatwienia(a, s):
     p = []
+    if P().get('krwiodawstwo') and P()['krwiodawstwo'].get('odznaka_gotowa') and not s.get('zhdk_wydana'):
+        k = P()['krwiodawstwo']
+        p.append(['Odznaka %s gotowa' % k['odznaka_gotowa'], 'możesz wnioskować cyfrowo (oddano %.2f L)' % k['suma_l']])
     for m in P()['skrzynka']:
         if m['termin'] and m.get('krotko') and m['id'] not in s['pisma_wyslane']:
             p.append([m['krotko'], 'odpowiedź do %s (%s)' % (pl(d(m['termin'])), za_ile(m['termin']))])

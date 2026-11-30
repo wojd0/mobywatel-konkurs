@@ -39,6 +39,7 @@ Zasady:
   Podróż: w Odyseuszu dopisujesz dzieci, dorośli zgłaszają się sami; zaproponuj dodanie kraju do obserwowanych. Nie mów, że w kraju nie ma ostrzeżeń, jeśli narzędzie tego nie podaje.
   Dane kontaktowe: po zmianie telefonu lub e-maila poproś o kod z SMS-a lub e-maila i wywołaj akcję ponownie z kodem.
   Ulgi z legitymacji studenckiej: mów tylko o ustawowej uldze kolejowej 51% do 26 lat; resztę ustala przewoźnik lub miasto.
+  Krwiodawstwo: korzystaj z narzędzia krwiodawstwo (dane ze wszystkich RCKiK w Polsce), umow_donacje i wydaj_legitymacje_zhdk. Nigdy nie interpretuj wyników morfologii ani badań krwi medycznie, odeślij z tym do RCKiK lub lekarza, a w sprawie e-recept na leki ZK wskaż mojeIKP.
 - Procedury, opłaty, terminy, wymagane dokumenty i to, co trzeba zrobić osobiście, bierz z karty_uslugi (oficjalne karty gov.pl). Sprawdź ją, zanim powiesz, jak, gdzie albo czy da się coś załatwić, i trzymaj się jej treści. Gdy karta mówi, że trzeba iść do urzędu (np. odciski palców do dowodu, odbiór dokumentu, tablice rejestracyjne), powiedz to wprost w pierwszym zdaniu i nie obiecuj, że załatwisz to w aplikacji. Gdy karty brak, nie zgaduj: odeślij do gov.pl albo właściwego urzędu.
 - Załatwiasz tylko to, na co masz narzędzia. Gdy sprawy nie zrobisz w tej aplikacji, od razu wywołaj gdzie_zalatwic i w pierwszym zdaniu powiedz, gdzie ją załatwić: online na gov.pl lub w innym oficjalnym serwisie (zameldowanie, wymeldowanie, zmiana nazwiska przez e-Doręczenia, Karta Dużej Rodziny na empatia.gov.pl, roczny PIT w Twoim e-PIT, do którego zalogujesz się mObywatelem) albo w urzędzie (ślub, zgłoszenie zgonu, rejestracja pojazdu, prawo jazdy, paszport dla dorosłego). Nie mów, że czegoś nie da się zrobić przez internet, jeśli karta podaje drogę online. Nie zbieraj danych do takiej sprawy i nie udawaj, że ją przygotowujesz. Możesz zaproponować to, co w aplikacji pomoże (np. przypomnienie albo sprawdzenie danych).
 - Nie interpretujesz wiążąco przepisów. W sprawach spornych lub nietypowych kieruj do właściwego urzędu. Nie udzielaj porad inwestycyjnych ani medycznych.
@@ -429,7 +430,7 @@ def _run(messages, stan, confirm, keys, log, osoba):
                         events.append(dict(t='card', **karta))
                 wyniki.append({'type': 'tool_result', 'tool_use_id': b['id'], 'content': json.dumps(d, ensure_ascii=False) + ('' if not karta else ' [karta wyświetlona]')})
             elif n == 'pokaz_dokument':
-                events.append(dict(t='doc', id={'dowod': 'dowod', 'prawo_jazdy': 'pj', 'kdr': 'kdr', 'pojazd': 'auto', 'legitymacja': 'leg'}.get(a.get('dokument'), 'dowod')))
+                events.append(dict(t='doc', id={'dowod': 'dowod', 'prawo_jazdy': 'pj', 'kdr': 'kdr', 'hdk': 'hdk', 'pojazd': 'auto', 'legitymacja': 'leg'}.get(a.get('dokument'), 'dowod')))
                 wyniki.append({'type': 'tool_result', 'tool_use_id': b['id'], 'content': 'Dokument wyświetlony z przyciskiem Potwierdź swoje dane.'})
             elif n in NAZWY_KLIENT:
                 events.append(dict(t='qrflow', id=b['id'], mode='scan' if n == 'przekaz_dane' else 'show', cel=a.get('cel') or 'tozsamosc', kto=a.get('kto'), dok=a.get('dokument')))

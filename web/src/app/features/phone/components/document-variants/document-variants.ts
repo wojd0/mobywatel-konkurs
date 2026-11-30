@@ -170,12 +170,17 @@ export class DocumentVariants {
     }
   }
 
+  protected docAlert(doc: WalletDocument): string | undefined {
+    return doc.alert;
+  }
+
   private actionsFor(doc: WalletDocument): DocAction[] {
     const ask = this.persona.person.ask;
     const topic = (text: string | undefined) => () => this.assistant.startTopic(text ?? '');
     const context: Record<WalletDocument['id'], DocAction> = {
       dowod: { icon: 'shield', label: 'Zastrzeż PESEL', run: topic('Zastrzeż mój PESEL') },
       kdr: { icon: 'coin', label: 'Partnerzy KDR', run: topic('Gdzie mogę użyć Karty Dużej Rodziny?') },
+      hdk: { icon: 'calendar', label: 'Umów wizytę', run: () => this.ui.openDetail('hdk', 'book') },
       leg: { icon: 'coin', label: 'Ulgi studenta', run: topic(ask.leg) },
       pj: { icon: 'clock', label: 'Punkty karne', run: topic('Ile mam punktów karnych?') },
       auto: { icon: 'car', label: 'OC i badanie', run: topic(ask.auto) },

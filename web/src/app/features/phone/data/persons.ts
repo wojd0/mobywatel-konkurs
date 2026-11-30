@@ -5,23 +5,26 @@ export const PERSONS: Readonly<Record<PersonId, Person>> = {
   docs:[
    {id:'dowod',name:'mDowód',img:'assets/card-mdowod-bez.png',strip:'assets/strip-mdowod.png',sub:'Dowód ważny do 20.05.2031',photo:true,holder:'MARTA KOWALSKA',line:'PESEL 91071427765',f:[['PESEL','91071427765'],['Data urodzenia','14.07.1991'],['Dowód osobisty','ABC 123456'],['Dowód ważny do','20.05.2031']],rows:[['Imię','Marta'],['Nazwisko','Kowalska'],['PESEL','91071427765'],['Data urodzenia','14.07.1991'],['Dowód osobisty','ABC 123456, ważny do 20.05.2031']],screen:'assets/mdowod-ekran.png'},
    {id:'kdr',name:'Karta Dużej Rodziny',img:'assets/card-kdr-bez.png',strip:'assets/strip-kdr.png',sub:'Ważna bezterminowo',photo:true,holder:'MARTA KOWALSKA',line:'Nr KDR 2024/118 554',f:[['Nr karty','2024/118 554'],['Ważna','bezterminowo'],['PESEL','91071427765']],rows:[['Posiadaczka','Marta Kowalska'],['PESEL','91071427765'],['Numer karty','KDR 2024/118 554'],['Ważna','bezterminowo (rodzic)']]},
+   {id:'hdk',name:'mDawca Krwi',img:'assets/card-hdk.svg',strip:'assets/strip-hdk.svg',sub:'Grupa A RhD+ · 0,90 L',photo:true,bloodGroup:'A RhD+',holder:'MARTA KOWALSKA',line:'Grupa A RhD+ · 0,90 L (2 donacje)',f:[['Nr legitymacji','HDK/2026/11904'],['Oddano','0,90 L']],rows:[['Posiadaczka','Marta Kowalska'],['Grupa krwi','A RhD+'],['Nr legitymacji','HDK/2026/11904'],['Oddano łącznie','0,90 L (2 donacje)']]},
    {id:'pj',name:'mPrawo jazdy',img:'assets/card-prawo-jazdy-bez.png',strip:'assets/strip-prawo-jazdy.png',sub:'Kat. B, 5 pkt karnych',photo:true,holder:'MARTA KOWALSKA',line:'Kategoria B, nr 01234/20/1465',f:[['Kategorie','B'],['Ważne do','30.06.2035'],['Nr blankietu','01234/20/1465'],['Punkty karne','5']],rows:[['Numer blankietu','01234/20/1465'],['Kategorie','B'],['Ważne do','30.06.2035'],['Punkty karne','5']]},
    {id:'auto',name:'Moje pojazdy',img:'assets/card-pojazdy-bez.png',strip:'assets/strip-pojazdy.png',sub:'Toyota Corolla, WX 4521K',alert:'OC za 11 dni',plate:'WX 4521K',model:'Toyota Corolla',kolor:'srebrny',holder:'TOYOTA COROLLA 1.8 HYBRID',who:'Toyota Corolla 1.8 Hybrid',line:'OC do 29.10.2026, badanie do 12.04.2027',f:[['OC do','29.10.2026'],['Badanie do','12.04.2027']],rows:[['Pojazd','Toyota Corolla 1.8 Hybrid, 2021'],['Nr rejestracyjny','WX 4521K'],['Kolor','srebrny'],['OC','Warta, do 29.10.2026'],['Badanie techniczne','do 12.04.2027'],['Ostatni odczyt licznika','58 210 km']]}
   ],
   tiles:[
    {i:'mail',h:'Pismo z Urzędu Skarbowego',d:'Odpowiedź do 26.10',k:'letter',u:true,s:'Wezwanie do wyjaśnień w sprawie ulgi termomodernizacyjnej',q:'Co jest w piśmie z Urzędu Skarbowego?'},
    {i:'car',h:'Koniec okresu OC Toyoty',d:'Za 11 dni, 29.10',k:'oc',u:true,s:'Warta, WX 4521K, umowa zwykle przedłuża się sama, jeśli jej nie wypowiesz',q:'Kiedy kończy się OC Toyoty i co mam zrobić?'},
+   {i:'drop',h:'Możesz już oddać krew',d:'Krew pełna dostępna w RCKiK',k:'blood',s:'RCKiK Warszawa · oddano 0,90 L (2 donacje)',q:'Kiedy mogę znowu oddać krew?'},
    {i:'coin',h:'Podatek od nieruchomości',d:'210 zł do 16.11',k:'pay',s:'IV rata 2026, Urząd m.st. Warszawy',q:'Chcę zapłacić podatek od nieruchomości'}
   ],
   moje:{imie_nazwisko:'Marta Kowalska',data_urodzenia:'14.07.1991',pesel:'91071427765',dowod:'ABC 123456, ważny do 20.05.2031',nr_dowodu:'ABC 123456',
-   pelnoletnosc:'tak, ukończone 18 lat',prawo_jazdy:'kat. B, ważne do 30.06.2035',pojazd:'Toyota Corolla, WX 4521K',pojazd_model:'Toyota Corolla',pojazd_kolor:'srebrny',oc:'Warta, polisa 908 123 456 789',adres:'ul. Kwiatowa 12, Warszawa'},
-  sugg:[['Zgubiłam portfel','zastrzeżenie dokumentów'],['Miałam stłuczkę','oświadczenie bez druku'],['Kupuję używane auto','historia, OC i umowa'],['Urodziło nam się dziecko','zgłoszenie do USC'],['Dostałam dziwnego SMS-a','sprawdzę i zgłoszę']],
-  ask:{dowod:'Kiedy mój dowód traci ważność?',pj:'Ile mam punktów karnych?',auto:'Kiedy kończy się OC?',kdr:'Gdzie mogę użyć Karty Dużej Rodziny?'}
+   pelnoletnosc:'tak, ukończone 18 lat',prawo_jazdy:'kat. B, ważne do 30.06.2035',pojazd:'Toyota Corolla, WX 4521K',pojazd_model:'Toyota Corolla',pojazd_kolor:'srebrny',oc:'Warta, polisa 908 123 456 789',adres:'ul. Kwiatowa 12, Warszawa',krwiodawca:'HDK/2026/11904 (0,90 L)',grupa_krwi:'A RhD+'},
+  sugg:[['Kiedy mogę znowu oddać krew?','stan A RhD+ i terminy w RCKiK'],['Zgubiłam portfel','zastrzeżenie dokumentów'],['Miałam stłuczkę','oświadczenie bez druku'],['Kupuję używane auto','historia, OC i umowa'],['Dostałam dziwnego SMS-a','sprawdzę i zgłoszę']],
+  ask:{dowod:'Kiedy mój dowód traci ważność?',hdk:'Kiedy mogę znowu oddać krew?',pj:'Ile mam punktów karnych?',auto:'Kiedy kończy się OC?',kdr:'Gdzie mogę użyć Karty Dużej Rodziny?'}
  },
  jan:{id:'jan',plec:'M',imie:'Jan',nazwisko:'Wiśniewski',wolacz:'Janie',opis:'Kraków, 43 lata, własna firma, troje dzieci',
   docs:[
    {id:'dowod',name:'mDowód',img:'assets/card-mdowod-bez.png',strip:'assets/strip-mdowod.png',sub:'Dowód ważny do 20.05.2030',photo:true,holder:'JAN WIŚNIEWSKI',line:'PESEL 83051203455',f:[['PESEL','83051203455'],['Data urodzenia','12.05.1983'],['Dowód osobisty','CDE 778812'],['Dowód ważny do','20.05.2030']],rows:[['Imię','Jan'],['Nazwisko','Wiśniewski'],['PESEL','83051203455'],['Data urodzenia','12.05.1983'],['Dowód osobisty','CDE 778812, ważny do 20.05.2030']]},
    {id:'kdr',name:'Karta Dużej Rodziny',img:'assets/card-kdr-bez.png',strip:'assets/strip-kdr.png',sub:'Ważna bezterminowo',photo:true,holder:'JAN WIŚNIEWSKI',line:'Nr KDR 2021/044 117',f:[['Nr karty','2021/044 117'],['Ważna','bezterminowo'],['PESEL','83051203455']],rows:[['Posiadacz','Jan Wiśniewski'],['PESEL','83051203455'],['Numer karty','KDR 2021/044 117'],['Ważna','bezterminowo (rodzic)']]},
+   {id:'hdk',name:'mDawca Krwi',img:'assets/card-hdk.svg',strip:'assets/strip-hdk.svg',sub:'Grupa 0 RhD+ · 8,80 L',photo:true,bloodGroup:'0 RhD+',holder:'JAN WIŚNIEWSKI',line:'Grupa 0 RhD+ · 8,80 L (20 donacji)',f:[['Nr legitymacji','HDK/2021/04821'],['Oddano','8,80 L']],rows:[['Posiadacz','Jan Wiśniewski'],['Grupa krwi','0 RhD+'],['Nr legitymacji','HDK/2021/04821'],['Oddano łącznie','8,80 L (20 donacji)']]},
    {id:'pj',name:'mPrawo jazdy',img:'assets/card-prawo-jazdy-bez.png',strip:'assets/strip-prawo-jazdy.png',sub:'Kat. B, C, bez punktów',photo:true,holder:'JAN WIŚNIEWSKI',line:'Kategorie B, C, nr 00871/12/1261',f:[['Kategorie','B, C'],['Ważne do','30.09.2033'],['Nr blankietu','00871/12/1261'],['Punkty karne','0']],rows:[['Numer blankietu','00871/12/1261'],['Kategorie','B, C'],['Ważne do','30.09.2033'],['Punkty karne','0']]},
    {id:'auto',name:'Moje pojazdy',img:'assets/card-pojazdy-bez.png',strip:'assets/strip-pojazdy.png',sub:'Skoda Octavia i VW Transporter',alert:'OC Transportera za 16 dni',plate:'KR 7G210',model:'Skoda Octavia Combi',kolor:'granatowy',holder:'SKODA OCTAVIA COMBI 2.0 TDI',who:'Skoda Octavia Combi, VW Transporter',line:'2 pojazdy, OC Transportera do 03.11.2026',f:[['OC do','02.03.2027'],['Badanie do','15.01.2027']],
     more:[{plate:'KR 2M884',model:'Volkswagen Transporter',kolor:'biały'}],
@@ -34,9 +37,9 @@ export const PERSONS: Readonly<Record<PersonId, Person>> = {
    {i:'coin',h:'Podatek od nieruchomości',d:'186 zł do 16.11',k:'pay',s:'IV rata 2026, Urząd Miasta Krakowa, przelewem',q:'Jak zapłacić podatek od nieruchomości?'}
   ],
   moje:{imie_nazwisko:'Jan Wiśniewski',data_urodzenia:'12.05.1983',pesel:'83051203455',dowod:'CDE 778812, ważny do 20.05.2030',nr_dowodu:'CDE 778812',
-   pelnoletnosc:'tak, ukończone 18 lat',prawo_jazdy:'kat. B, C, ważne do 30.09.2033',pojazd:'Skoda Octavia Combi, KR 7G210',pojazd_model:'Skoda Octavia Combi',pojazd_kolor:'granatowy',oc:'PZU, polisa 1021 448 120',adres:'ul. Wielicka 28 m. 15, Kraków'},
-  sugg:[['Zgubiłem portfel','zastrzeżenie dokumentów'],['Co chce ode mnie Urząd Skarbowy?','pismo w sprawie VAT'],['Chcę na chwilę odblokować PESEL','kredyt na nowe auto'],['Jedziemy z dziećmi do Egiptu','paszport Igora i ostrzeżenia MSZ'],['Miałem stłuczkę','oświadczenie bez druku']],
-  ask:{dowod:'Kiedy mój dowód traci ważność?',pj:'Ile mam punktów karnych?',auto:'Kiedy kończy się OC moich aut?',kdr:'Gdzie mogę użyć Karty Dużej Rodziny?'}
+   pelnoletnosc:'tak, ukończone 18 lat',prawo_jazdy:'kat. B, C, ważne do 30.09.2033',pojazd:'Skoda Octavia Combi, KR 7G210',pojazd_model:'Skoda Octavia Combi',pojazd_kolor:'granatowy',oc:'PZU, polisa 1021 448 120',adres:'ul. Wielicka 28 m. 15, Kraków',krwiodawca:'HDK/2021/04821 (8,80 L)',grupa_krwi:'0 RhD+'},
+  sugg:[['Kiedy mogę znowu oddać krew?','stan 0 RhD+ i terminy donacji'],['Umów mnie na oddanie krwi','osocze lub płytki w RCKiK'],['Pokaż moją odznakę ZHDK','8,80 L oddanej krwi i leki ZK'],['Potrzebuję zaświadczenia do PIT','ulga dla krwiodawców ze wszystkich RCKiK'],['Co chce ode mnie Urząd Skarbowy?','pismo w sprawie VAT']],
+  ask:{dowod:'Kiedy mój dowód traci ważność?',hdk:'Kiedy mogę znowu oddać krew?',pj:'Ile mam punktów karnych?',auto:'Kiedy kończy się OC moich aut?',kdr:'Gdzie mogę użyć Karty Dużej Rodziny?'}
  },
  ewa:{id:'ewa',plec:'K',imie:'Ewa',nazwisko:'Nowak',wolacz:'Ewo',opis:'Lublin, 57 lat, nauczycielka, opiekuje się mamą',
   docs:[
@@ -71,12 +74,12 @@ export const PERSONS: Readonly<Record<PersonId, Person>> = {
   ],
   moje:{imie_nazwisko:'Kacper Zieliński',data_urodzenia:'21.03.2006',pesel:'06232141719',dowod:'DFT 220419, ważny do 02.04.2034',nr_dowodu:'DFT 220419',
    pelnoletnosc:'tak, ukończone 18 lat',prawo_jazdy:'kat. B, okres próbny do 14.01.2028',pojazd:'Volkswagen Golf IV, GD 8K113',pojazd_model:'Volkswagen Golf IV',pojazd_kolor:'czarny',oc:'Ergo Hestia, polisa EH 330 128 774',adres:'ul. Grunwaldzka 102 m. 7, Gdańsk'},
-  sugg:[['Dostałem mandat, ile mam punktów?','pierwszy rok, limit 20 pkt'],['Kupuję używane auto','historia, OC i umowa'],['Chcę głosować w Gdańsku','zmiana stałego obwodu'],['Zgubiłem portfel','zastrzeżenie dokumentów'],['Dostałem dziwnego SMS-a','sprawdzę i zgłoszę']],
+  sugg:[['Dostałem mandat, ile mam punktów?','pierwszy rok, limit 20 pkt'],['Jak zostać dawcą krwi?','pierwsza donacja w RCKiK'],['Kupuję używane auto','historia, OC i umowa'],['Chcę głosować w Gdańsku','zmiana stałego obwodu'],['Zgubiłem portfel','zastrzeżenie dokumentów']],
   ask:{dowod:'Kiedy mój dowód traci ważność?',pj:'Ile mam punktów karnych?',auto:'Kiedy kończy się OC Golfa?',leg:'Jaką zniżkę na pociąg daje mi legitymacja?'}
  }
 };
 
-export const DEFAULT_PERSON: PersonId = 'marta';
+export const DEFAULT_PERSON: PersonId = 'jan';
 
 export function isPersonId(value: string | null | undefined): value is PersonId {
   return !!value && value in PERSONS;

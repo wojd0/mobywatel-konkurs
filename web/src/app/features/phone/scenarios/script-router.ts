@@ -16,6 +16,10 @@ export type ScriptTopic =
         | 'punkty'
         | 'letter'
         | 'oc'
+        | 'bloodWhen'
+        | 'bloodBook'
+        | 'bloodCert'
+        | 'bloodZhdk'
         | 'pay'
         | 'kdr'
         | 'todo'
@@ -24,6 +28,7 @@ export type ScriptTopic =
 
 const DOCUMENT_TOPICS: readonly (readonly [RegExp, DocumentId])[] = [
   [/pokaz.*(dowod|mdowod)/, 'dowod'],
+  [/pokaz.*(krwiodaw|hdk|mdawc|dawc.*krwi|grupe krwi|legitymacj.*krwi)/, 'hdk'],
   [/pokaz.*(prawo|prawk)/, 'pj'],
   [/pokaz.*(auto|pojazd|samoch)/, 'auto'],
   [/pokaz.*(kdr|duzej rodziny)/, 'kdr'],
@@ -41,6 +46,10 @@ const TOPICS: readonly (readonly [RegExp, Exclude<ScriptTopic['kind'], 'doc'>])[
   [/punkt/, 'punkty'],
   [/skrzynk|pismo|list z urzedu|e-doreczen/, 'letter'],
   [/\boc\b|ubezpiecz/, 'oc'],
+  [/umow.*(krew|donacj|rckik|wodzislaw|krakow|osocz|plytk)|zapisz.*(krew|donacj)|rezerwacj.*(krew|donacj)/, 'bloodBook'],
+  [/zaswiadczen.*(krw|donacj|pit|prac)|ulga.*krwiodaw|pit.*krw|ile.*(litr|krwi).*oddal/, 'bloodCert'],
+  [/zhdk|zasluzon.*daw|odznak.*krw|karta grupy krwi|darmowe leki|leki.*daw|uprawnienie zk|zostac dawc/, 'bloodZhdk'],
+  [/kiedy.*(oddac|donacj|krew|osocz|plytk)|termin.*donacj|stan.*krwi|\brckik\b|krwiodaw|grupa krwi/, 'bloodWhen'],
   [/podatek|zaplac|oplac|oplat/, 'pay'],
   [/duzej rodziny|\bkdr\b/, 'kdr'],
   [/do zalatwienia|co mam|zaleg|przypomn|sprawy|powiadom/, 'todo'],
